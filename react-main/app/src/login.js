@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Validar username
         if (!usernameInput.value.trim()) {
-            errorDiv.textContent = 'El campo username no puede estar vacío.';
+            errorDiv.textContent = 'El campo "username" no puede estar vacío.';
             errorDiv.style.color = 'red';
             shakeInput(usernameInput);
             return;
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Validar password
         if (!passwordInput.value) {
-            errorDiv.textContent = 'El campo password no puede estar vacío.';
+            errorDiv.textContent = 'El campo "password" no puede estar vacío.';
             errorDiv.style.color = 'red';
             shakeInput(passwordInput);
             return;
