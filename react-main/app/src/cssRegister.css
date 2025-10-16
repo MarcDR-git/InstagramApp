@@ -72,3 +72,22 @@ body {
     font-size: 0.8rem;
     color: #888;
     }
+
+    /* Animación de click del botón */
+#registerBtn:active {
+    transform: scale(0.95);
+    transition: transform 0.1s;
+}
+
+/* Animación shake para inputs */
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+.shake {
+    animation: shake 0.3s;
+}
