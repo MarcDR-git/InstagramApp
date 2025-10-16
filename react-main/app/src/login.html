@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="cssLogin.css">
+</head>
+<body>
+    <div class="register-container">
+        <h2>Iniciar Sesión</h2>
+        <form>
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="button" id="loginBtn">Login</button>
+        </form>
+
+        <div class="error_logs"></div>
+
+        <p class="terms">
+            Al iniciar sesión aceptas los
+            <a href="#" class="link">Términos y Condiciones</a>
+            de la plataforma.
+        </p>
+    </div>
+    <footer>© 2025 Instagram</footer>
+
+    <script src="js/login.js"></script>
+</body>
+</html>
