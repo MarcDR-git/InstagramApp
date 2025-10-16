@@ -33,7 +33,22 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Validar contraseñas
+        // Validar si las contraseñas están vacías
+        if (!passwordInput.value) {
+            errorDiv.textContent = 'La contraseña no puede estar vacía.';
+            errorDiv.style.color = 'red';
+            shakeInput(passwordInput);
+            return;
+        }
+
+        if (!confirmPasswordInput.value) {
+            errorDiv.textContent = 'La confirmación de contraseña no puede estar vacía.';
+            errorDiv.style.color = 'red';
+            shakeInput(confirmPasswordInput);
+            return;
+        }
+
+        // Validar que las contraseñas coincidan
         if (passwordInput.value !== confirmPasswordInput.value) {
             errorDiv.textContent = 'Las contraseñas no coinciden.';
             errorDiv.style.color = 'red';
@@ -59,5 +74,4 @@ document.addEventListener('DOMContentLoaded', function() {
         confirmPasswordInput.value = '';
     });
 });
-
 
