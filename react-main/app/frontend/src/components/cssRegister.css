@@ -10,7 +10,7 @@ body {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-image: url('../public/rback.jpg');
+    background-image: url('../../public/rback.jpg');
     }
     .register-container {
     background-color: rgba(255, 255, 255, 0.9);
