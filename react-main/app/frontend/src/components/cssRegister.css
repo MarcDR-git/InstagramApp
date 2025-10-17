@@ -1,3 +1,4 @@
+/* Estilos generales del body */
 body {
     font-family: Arial, sans-serif;
     background-color: #f3f4f6;
@@ -11,38 +12,47 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     background-image: url('../../public/rback.jpg');
-    }
-    .register-container {
+}
+
+/* Contenedor del formulario */
+.register-container {
     background-color: rgba(255, 255, 255, 0.9);
     padding: 2rem;
     border-radius: 10px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.25); /* sombra más intensa */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     width: 300px;
     text-align: center;
-    }
-    h2 {
+}
+
+/* Título */
+h2 {
     text-align: center;
     margin-bottom: 1.5rem;
     color: #333;
-    }
-    label {
+}
+
+/* Labels */
+label {
     display: block;
     margin-bottom: 0.5rem;
     font-weight: bold;
     color: #555;
     text-align: left;
-    }
-    input[type="text"],
-    input[type="email"],
-    input[type="password"] {
+}
+
+/* Inputs base para todos */
+.input-field {
     width: 95%;
     padding: 0.5rem;
     margin-bottom: 1rem;
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 1rem;
-    }
-    button {
+    box-sizing: border-box;
+}
+
+/* Botón */
+button {
     width: 100%;
     padding: 0.6rem;
     background-color: #007bff;
@@ -51,30 +61,35 @@ body {
     border-radius: 5px;
     font-size: 1rem;
     cursor: pointer;
-    }
-    button:hover {
+}
+
+button:hover {
     background-color: #0056b3;
-    }
-    .terms {
+}
+
+.terms {
     font-size: 0.85rem;
     color: #555;
     margin-top: 1rem;
-    }
-    .link {
+}
+
+.link {
     color: #007bff;
     text-decoration: none;
-    }
-    .link:hover {
+}
+
+.link:hover {
     text-decoration: underline;
-    }
-    footer {
+}
+
+footer {
     margin-top: 2rem;
     font-size: 0.8rem;
     color: #888;
-    }
+}
 
-    /* Animación de click del botón */
-#registerBtn:active {
+/* Animación click del botón */
+button:active {
     transform: scale(0.95);
     transition: transform 0.1s;
 }
@@ -88,6 +103,7 @@ body {
     100% { transform: translateX(0); }
 }
 
+/* Clase shake */
 .shake {
     animation: shake 0.3s;
 }

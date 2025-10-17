@@ -1,68 +1,68 @@
-// src/Login.js
 import React, { useState } from 'react';
-import './cssLogin.css'; // asegúrate de tener este archivo en src/ o ajustar ruta
+import './cssLogin.css';
 
 function Login() {
-  const [formData, setFormData] = useState({
-    username: '',
-    password: ''
-  });
-
+  const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
+  const [shakeField, setShakeField] = useState(''); // campo que hace shake
 
-  // Manejar cambios en los inputs
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Manejar el inicio de sesión
-  const handleLogin = () => {
-    const { username, password } = formData;
+  const triggerShake = (field) => {
+    setShakeField(field);
+    setTimeout(() => setShakeField(''), 300); // Quitar clase después de animación
+  };
 
-    if (!username || !password) {
-      setError('Por favor, completa todos los campos.');
+  const handleLogin = () => {
+    setError('');
+
+    if (!formData.username.trim()) {
+      setError('El campo "username" no puede estar vacío.');
+      triggerShake('username');
       return;
     }
 
-    // Aquí iría la lógica real del login (por ejemplo, un fetch o axios al backend)
-    console.log('Intentando iniciar sesión con:', formData);
+    if (!formData.password) {
+      setError('El campo "password" no puede estar vacío.');
+      triggerShake('password');
+      return;
+    }
 
-    setError('');
-    alert('Inicio de sesión exitoso (demo)');
+    // Login simulado
+    console.log('Login:', formData);
+    alert('Login exitoso');
+
+    setFormData({ username: '', password: '' });
   };
 
   return (
     <div className="register-container">
       <h2>Iniciar Sesión</h2>
       <form onSubmit={(e) => e.preventDefault()}>
-        <label htmlFor="username">Username</label>
-        <input 
-          type="text" 
-          id="username" 
-          name="username" 
-          value={formData.username} 
-          onChange={handleChange} 
-          required 
+        <label>Username</label>
+        <input
+          name="username"
+          type="text"
+          value={formData.username}
+          onChange={handleChange}
+          className={`input-field ${shakeField === 'username' ? 'shake' : ''}`}
         />
 
-        <label htmlFor="password">Password</label>
-        <input 
-          type="password" 
-          id="password" 
-          name="password" 
-          value={formData.password} 
-          onChange={handleChange} 
-          required 
+        <label>Password</label>
+        <input
+          name="password"
+          type="password"
+          value={formData.password}
+          onChange={handleChange}
+          className={`input-field ${shakeField === 'password' ? 'shake' : ''}`}
         />
 
         <button type="button" onClick={handleLogin}>Login</button>
-      </form>
+      </form><br/>
 
-      {/* Línea dinámica de errores */}
-      <div className="error_logs">{error}</div>
+      <div className="error_logs" style={{ color: 'red' }}>{error}</div>
 
       <p className="terms">
         Al iniciar sesión aceptas los{' '}
