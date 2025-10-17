@@ -1,54 +1,42 @@
-version: '3'
 services:
-  # --- MongoDB ---
+  backend:
+    build:
+      context: ./app/backend
+      dockerfile: Dockerfile
+    container_name: myproject-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app/backend:/home/appuser/app
+      - /home/appuser/app/node_modules
+    environment:
+      - NODE_ENV=development
+
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+    container_name: myproject-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app/frontend:/home/appuser/app
+      - /home/appuser/app/node_modules
+    environment:
+      - NODE_ENV=development
+
   mongo:
     image: mongo:6
     container_name: myproject-mongo
-    restart: always
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: adminpassword
-      MONGO_INITDB_DATABASE: appdb
     ports:
       - "27017:27017"
     volumes:
-      - mongo_data:/data/db
-
-  # --- Backend Node.js + Express ---
-  backend:
-    image: node:20
-    container_name: myproject-backend
-    working_dir: /app
-    volumes:
-      - ./app/backend:/app
-    depends_on:
-      - mongo
+      - mongo-data:/data/db
     environment:
-      - MONGO_URI=mongodb://admin:adminpassword@mongo:27017/appdb?authSource=admin
-      - PORT=5000
-      - NODE_ENV=development
-      - JWT_SECRET=supersecreto
-    ports:
-      - "5000:5000"
-    command: bash -c "npm install && npm start"
-
-  # --- Frontend React ---
-  frontend:
-    image: node:16
-    container_name: myproject-frontend
-    working_dir: /app
-    volumes:
-      - ./app/frontend:/app
-    depends_on:
-      - backend
-    environment:
-      - NODE_ENV=development
-      - CHOKIDAR_USEPOLLING=true
-    ports:
-      - "3000:3000"
-    command: bash -c "npm install && npm start"
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=example
 
 volumes:
-  mongo_data:
-
+  mongo-data:
+  
 
