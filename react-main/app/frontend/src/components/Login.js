@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import './cssLogin.css';
+import Register from './Register'; // 👈 Importamos directamente el componente
 
 function Login() {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
-  const [shakeField, setShakeField] = useState(''); // campo que hace shake
+  const [shakeField, setShakeField] = useState('');
+  const [showRegister, setShowRegister] = useState(false); // 👈 Nueva variable
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -12,7 +14,7 @@ function Login() {
 
   const triggerShake = (field) => {
     setShakeField(field);
-    setTimeout(() => setShakeField(''), 300); // Quitar clase después de animación
+    setTimeout(() => setShakeField(''), 300);
   };
 
   const handleLogin = () => {
@@ -30,12 +32,15 @@ function Login() {
       return;
     }
 
-    // Login simulado
     console.log('Login:', formData);
     alert('Login exitoso');
-
     setFormData({ username: '', password: '' });
   };
+
+  // 👇 Si el usuario elige registrarse, renderizamos el otro componente
+  if (showRegister) {
+    return <Register />;
+  }
 
   return (
     <div className="register-container">
@@ -64,6 +69,23 @@ function Login() {
 
       <div className="error_logs" style={{ color: 'red' }}>{error}</div>
 
+      {/* 🔹 Aquí cambiamos el enlace para mostrar Register sin router */}
+      <p className="register-link">
+        ¿No tienes aún una cuenta?{' '}
+        <button
+          onClick={() => setShowRegister(true)}
+          style={{
+            color: '#007bff',
+            background: 'none',
+            border: 'none',
+            textDecoration: 'underline',
+            cursor: 'pointer'
+          }}
+        >
+          Regístrate
+        </button>
+      </p>
+
       <p className="terms">
         Al iniciar sesión aceptas los{' '}
         <a href="#" style={{ color: '#007bff', textDecoration: 'none' }}>
@@ -78,3 +100,4 @@ function Login() {
 }
 
 export default Login;
+
