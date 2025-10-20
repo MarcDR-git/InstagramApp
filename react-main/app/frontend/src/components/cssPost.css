@@ -1,0 +1,88 @@
+.post-container {
+    text-align: center;
+    padding: 20px;
+    font-family: "Arial", sans-serif;
+    color: #262626;
+  }
+  
+  h2 {
+    margin-bottom: 20px;
+    font-size: 24px;
+    font-weight: 600;
+  }
+  
+  .grid-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    padding: 10px;
+  }
+  
+  .photo-box {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  
+  .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+  }
+  
+  .photo-box:hover img {
+    transform: scale(1.05);
+  }
+  
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+  
+  .photo-box:hover .overlay {
+    opacity: 1;
+  }
+  
+  .plus-symbol {
+    color: white;
+    font-size: 60px;
+    font-weight: bold;
+    line-height: 1;
+  }
+  
+  .selected-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .selected-preview img {
+    width: 400px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  
+  .selected-preview button {
+    background-color: #0095f6;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  
+  .selected-preview button:hover {
+    background-color: #0078d4;
+  }
+  
