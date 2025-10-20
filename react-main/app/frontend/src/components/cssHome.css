@@ -1,0 +1,164 @@
+/* Fondo general */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f3f4f6;
+  background-image: url('../../public/rback.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Contenedor principal */
+.home-container {
+  background-color: rgba(255, 255, 255, 0.92);
+  width: 90%;
+  max-width: 700px;
+  height: 100vh;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  position: relative;
+  padding-bottom: 80px;
+}
+
+/* Header */
+.home-header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #ddd;
+  border-radius: 10px 10px 0 0;
+  z-index: 10;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Botón chat pequeño */
+.chat-btn {
+  background: none;
+  border: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+  padding: 5px;
+}
+
+.chat-btn:hover {
+  transform: scale(1.15);
+}
+
+/* Feed */
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 1rem 1.5rem;
+}
+
+.post-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.post-header {
+  padding: 0.8rem 1rem;
+  font-weight: bold;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  align-items: center;
+}
+
+.post-image {
+  width: 100%;
+  display: block;
+  border-radius: 0;
+}
+
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.8rem 1rem;
+}
+
+/* Botones redondos */
+.circle-btn {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.circle-btn:hover {
+  background-color: #e9e9e9;
+  transform: scale(1.1);
+}
+
+/* Corazón animado */
+.like-btn.liked {
+  color: red;
+  transform: scale(1.2);
+}
+
+/* Barra inferior */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 700px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1.5rem;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid #ddd;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 -3px 10px rgba(0,0,0,0.15);
+}
+
+/* Ajustes para los botones inferiores */
+.add-btn,
+.profile-btn {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  background: white;
+  border: 1px solid #ccc;
+}
+
+.add-btn:hover,
+.profile-btn:hover {
+  background-color: #e9e9e9;
+  transform: scale(1.1);
+}
