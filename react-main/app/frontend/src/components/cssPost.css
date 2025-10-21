@@ -1,0 +1,147 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+/* === BASE === */
+:root {
+  --color-fondo: #0D0D19;
+  --color-card: #181829;
+  --color-primario: #BB86FC;
+  --color-secundario: #03DAC6;
+  --color-texto: #E0E0E0;
+  --color-texto-claro: #8888AA;
+  --gradient-glow: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
+  --transition-speed: 0.3s;
+  --border-radius-lg: 16px;
+  --border-radius-sm: 8px;
+}
+
+/* === CONTENEDOR PRINCIPAL === */
+.post-container {
+  background-color: var(--color-card);
+  color: var(--color-texto);
+  border-radius: var(--border-radius-lg);
+  padding: 25px;
+  max-width: 700px;
+  margin: 40px auto;
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+  box-shadow: 0 0 15px rgba(187, 134, 252, 0.3);
+  animation: fadeInScale 0.6s ease-out forwards;
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.post-title {
+  font-size: 1.8em;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--color-primario);
+  text-shadow: 0 0 8px rgba(187, 134, 252, 0.7);
+}
+
+/* === BOTÓN NEÓN === */
+.btn-neon {
+  display: inline-block;
+  background: var(--gradient-glow);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 10px rgba(187, 134, 252, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-neon:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(3, 218, 198, 0.7);
+}
+
+/* === GALERÍA === */
+.grid-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.photo-box {
+  position: relative;
+  cursor: pointer;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
+  transition: transform var(--transition-speed);
+}
+
+.photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.photo-box:hover img {
+  transform: scale(1.08);
+  opacity: 0.9;
+}
+
+/* Efecto glow */
+.neon-border {
+  border: 2px solid transparent;
+  background-image: linear-gradient(var(--color-card), var(--color-card)), var(--gradient-glow);
+  background-origin: border-box;
+  background-clip: content-box, border-box;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--transition-speed);
+}
+
+.photo-box:hover .overlay {
+  opacity: 1;
+}
+
+.plus-symbol {
+  color: var(--color-secundario);
+  font-size: 60px;
+  font-weight: bold;
+  text-shadow: 0 0 10px var(--color-primario);
+}
+
+/* === IMAGEN SELECCIONADA === */
+.selected-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.selected-image {
+  width: 420px;
+  height: 420px;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.selected-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* === UPLOAD === */
+.upload-section {
+  margin-bottom: 20px;
+}
