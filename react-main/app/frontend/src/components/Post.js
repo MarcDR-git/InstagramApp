@@ -24,28 +24,18 @@ function Post() {
     const files = Array.from(e.target.files);
     const newImages = files
       .map((file) => URL.createObjectURL(file))
-      .slice(0, 9 - images.length); // Limitar para no superar 9 imágenes
+      .slice(0, 9 - images.length);
     if (newImages.length === 0) return;
     setImages((prev) => [...prev, ...newImages]);
   };
 
   return (
-    <div className="post-container">
-      <h2>Nueva Publicación</h2>
+    <div className="post-container neon-card">
+      <h2 className="post-title">Nueva Publicación</h2>
 
-      {/* Input para subir nuevas fotos */}
-      <div style={{ marginBottom: "20px" }}>
-        <label
-          htmlFor="upload-photo"
-          style={{
-            backgroundColor: "#0095f6",
-            color: "white",
-            padding: "10px 16px",
-            borderRadius: "8px",
-            cursor: "pointer",
-            fontWeight: 600,
-          }}
-        >
+      {/* Botón para subir nuevas fotos */}
+      <div className="upload-section">
+        <label htmlFor="upload-photo" className="btn-neon">
           Subir foto
         </label>
         <input
@@ -58,10 +48,15 @@ function Post() {
         />
       </div>
 
+      {/* Vista de selección o galería */}
       {!selectedImage ? (
         <div className="grid-gallery">
           {images.map((img, index) => (
-            <div key={index} className="photo-box" onClick={() => handleSelect(img)}>
+            <div
+              key={index}
+              className="photo-box neon-border"
+              onClick={() => handleSelect(img)}
+            >
               <img src={img} alt={`post-${index}`} />
               <div className="overlay">
                 <span className="plus-symbol">+</span>
@@ -71,8 +66,12 @@ function Post() {
         </div>
       ) : (
         <div className="selected-preview">
-          <img src={selectedImage} alt="selected" />
-          <button onClick={() => setSelectedImage(null)}>Elegir otra foto</button>
+          <div className="selected-image neon-border">
+            <img src={selectedImage} alt="selected" />
+          </div>
+          <button className="btn-neon" onClick={() => setSelectedImage(null)}>
+            Elegir otra foto
+          </button>
         </div>
       )}
     </div>
