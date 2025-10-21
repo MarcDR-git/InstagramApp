@@ -1,59 +1,120 @@
-import React, { useState } from 'react';
-import './cssHome.css';
+import React, { useState, useRef } from "react";
+import "./cssHome.css";
 
-function Home() {
-  const [likedPosts, setLikedPosts] = useState([]);
+const postsData = [
+  {
+    id: 1,
+    user: "@usuario1",
+    avatar: "@1",
+    img: "https://picsum.photos/600/600?random=1",
+    description: "Descripción breve de la primera foto, estilo neón."
+  },
+  {
+    id: 2,
+    user: "@usuario2",
+    avatar: "@2",
+    img: "https://picsum.photos/600/600?random=2",
+    description: "Segunda publicación con un estilo limpio y moderno."
+  },
+  {
+    id: 3,
+    user: "@usuario3",
+    avatar: "@3",
+    img: "https://picsum.photos/600/600?random=3",
+    description: "Tercer post de ejemplo con un toque de neón."
+  },
+  {
+    id: 4,
+    user: "@usuario4",
+    avatar: "@4",
+    img: "https://picsum.photos/600/600?random=4",
+    description: "Cuarta publicación, colores vibrantes."
+  },
+  {
+    id: 5,
+    user: "@usuario5",
+    avatar: "@5",
+    img: "https://picsum.photos/600/600?random=5",
+    description: "Quinto post con estilo moderno y limpio."
+  }
+];
 
-  const posts = [
-    { id: 1, image: 'https://picsum.photos/600/400?1', user: 'alex' },
-    { id: 2, image: 'https://picsum.photos/600/400?2', user: 'maria' },
-    { id: 3, image: 'https://picsum.photos/600/400?3', user: 'lucas' },
-    { id: 4, image: 'https://picsum.photos/600/400?4', user: 'sofia' },
-    { id: 5, image: 'https://picsum.photos/600/400?5', user: 'diego' },
-  ];
+const Home = () => {
+  const [likes, setLikes] = useState({});
+  const heartsRef = useRef({});
 
   const toggleLike = (id) => {
-    setLikedPosts((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-    );
+    setLikes((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const sharePost = () => {
+    alert("¡Link compartido!");
+  };
+
+  const handleDoubleClick = (id) => {
+    const heart = heartsRef.current[id];
+    if (!heart) return;
+    heart.classList.add("show");
+    toggleLike(id);
+    setTimeout(() => heart.classList.remove("show"), 800);
   };
 
   return (
-    <div className="home-container">
+    <div className="app-container">
       {/* HEADER */}
-      <header className="home-header">
-        <div className="logo">📸 InstaClone</div>
-        <button className="chat-btn">💬</button>
-      </header>
+      <div className="header-placeholder">
+        <h1>Instagram</h1>
+      </div>
 
       {/* FEED */}
-      <main className="feed">
-        {posts.map((post) => (
-          <div key={post.id} className="post-card">
+      <div className="feed-container">
+        {/* Gran espacio inicial para que el header no lo tape */}
+        <div style={{ height: "2400px" }}></div>
+
+        {postsData.map((post) => (
+          <div className="post-card" key={post.id}>
             <div className="post-header">
-              <span className="user">@{post.user}</span>
+              <div className="user-avatar">{post.avatar}</div>
+              <div className="user-name">{post.user}</div>
             </div>
-            <img src={post.image} alt="post" className="post-image" />
-            <div className="post-actions">
+            <div className="img-wrapper">
+              <img
+                className="post-img"
+                src={post.img}
+                alt={`Post ${post.id}`}
+                onDoubleClick={() => handleDoubleClick(post.id)}
+              />
+              <div
+                className="heart-overlay"
+                ref={(el) => (heartsRef.current[post.id] = el)}
+              >
+                ❤
+              </div>
+            </div>
+            <div className="post-description">{post.description}</div>
+            <div className="post-footer">
               <button
-                className={`circle-btn like-btn ${likedPosts.includes(post.id) ? 'liked' : ''}`}
+                className={`like-button ${likes[post.id] ? "liked" : ""}`}
                 onClick={() => toggleLike(post.id)}
               >
-                ❤️
+                ❤
               </button>
-              <button className="circle-btn share-btn">🔄</button>
+              <button onClick={sharePost}>⤴</button>
             </div>
           </div>
         ))}
-      </main>
+      </div>
 
-      {/* NAVBAR INFERIOR */}
-      <nav className="bottom-nav">
-        <button className="circle-btn add-btn">➕</button>
-        <button className="circle-btn profile-btn">🧑‍🦱</button>
-      </nav>
+      {/* FOOTER */}
+      <div className="perfil-footer">
+        <div className="footer-icon">🏠</div>
+        <div className="footer-icon">🔍</div>
+        <div className="footer-icon center">➕</div>
+        <div className="footer-icon">❤</div>
+        <div className="footer-icon">👤</div>
+      </div>
     </div>
   );
-}
+};
 
 export default Home;
