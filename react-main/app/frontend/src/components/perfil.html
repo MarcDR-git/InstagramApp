@@ -11,6 +11,7 @@
 
 <div class="perfil-container">
 
+  <!-- HEADER -->
   <header class="perfil-header">
     <div class="app-navbar">
       <div class="home-button"><span>HOME</span></div>
@@ -46,6 +47,7 @@
     </div>
   </header>
 
+  <!-- DESTACADAS -->
   <section class="destacadas-scroll">
     <div class="destacada-item">
       <div class="destacada-circulo">+</div>
@@ -65,6 +67,7 @@
     </div>
   </section>
 
+  <!-- TABS -->
   <nav class="perfil-tabs">
     <button class="tab activa">Publicaciones</button>
     <button class="tab">Guardados</button>
@@ -72,6 +75,7 @@
     <div class="tab-indicator"></div>
   </nav>
 
+  <!-- GRILLA DE POSTS -->
   <section class="perfil-grid">
     <div class="post-item" style="--delay: 0.1s"></div>
     <div class="post-item" style="--delay: 0.2s"></div>
@@ -81,6 +85,7 @@
     <div class="post-item" style="--delay: 0.6s"></div>
   </section>
 
+  <!-- FOOTER -->
   <footer class="perfil-footer">
     <div class="footer-icon">🏠</div>
     <div class="footer-icon">🔍</div>
@@ -92,6 +97,7 @@
 </div>
 
 <script>
+  // JS simple para mover el indicador de pestaña
   const tabs = document.querySelectorAll('.tab');
   const indicator = document.querySelector('.tab-indicator');
   tabs.forEach((tab, i) => {
