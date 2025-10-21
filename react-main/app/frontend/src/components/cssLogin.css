@@ -1,75 +1,99 @@
-/* === VARIABLES BASE === */
-:root {
-    --color-fondo: #0D0D19;
-    --color-card: #181829;
-    --color-primario: #BB86FC;
-    --color-secundario: #03DAC6;
-    --color-texto: #E0E0E0;
-    --color-texto-claro: #8888AA;
-    --gradient-glow: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
-    --transition-speed: 0.3s;
-    --border-radius-lg: 16px;
-    --border-radius-sm: 8px;
-}
-
-/* === BODY === */
+/* Estilos generales del body */
 body {
-    background-color: var(--color-fondo);
-    font-family: 'Poppins', sans-serif;
+    font-family: Arial, sans-serif;
+    background-color: #f3f4f6;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 100vh;
     margin: 0;
-    color: var(--color-texto);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
-/* === CONTENEDOR LOGIN === */
+/* Contenedor del formulario */
 .register-container {
-    background-color: var(--color-card);
+    background-color: rgba(255, 255, 255, 0.9);
     padding: 2rem;
-    border-radius: var(--border-radius-lg);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
     width: 300px;
     text-align: center;
-    animation: fadeInScale 0.8s ease-out forwards;
 }
 
-/* === TITULO === */
+/* Título */
 h2 {
+    text-align: center;
     margin-bottom: 1.5rem;
-    color: var(--color-primario);
+    color: #333;
 }
 
-/* === LABELS === */
+/* Labels */
 label {
     display: block;
     margin-bottom: 0.5rem;
-    font-weight: 600;
-    color: var(--color-texto-claro);
+    font-weight: bold;
+    color: #555;
     text-align: left;
 }
 
-/* === INPUTS === */
+/* Inputs base para todos */
 .input-field {
     width: 95%;
     padding: 0.5rem;
     margin-bottom: 1rem;
-    border: 1px solid #333355;
-    border-radius: var(--border-radius-sm);
+    border: 1px solid #ccc;
+    border-radius: 5px;
     font-size: 1rem;
-    background-color: #0D0D19;
-    color: var(--color-texto);
-    transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+    box-sizing: border-box;
 }
 
-.input-field:focus {
-    outline: none;
-    border-color: var(--color-primario);
-    box-shadow: 0 0 10px var(--color-primario);
+/* Botón */
+button {
+    width: 100%;
+    padding: 0.6rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
 }
 
-/* === SHAKE ANIMATION === */
+button:hover {
+    background-color: #0056b3;
+}
+
+.terms {
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 1rem;
+}
+
+.link {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+footer {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Animación click botón */
+button:active {
+    transform: scale(0.95);
+    transition: transform 0.1s;
+}
+
+/* Animación shake para inputs */
 @keyframes shake {
     0% { transform: translateX(0); }
     25% { transform: translateX(-5px); }
@@ -78,75 +102,8 @@ label {
     100% { transform: translateX(0); }
 }
 
+/* Clase shake */
 .shake {
     animation: shake 0.3s;
 }
 
-/* === BOTÓN LOGIN === */
-button {
-    width: 100%;
-    padding: 0.6rem;
-    background: var(--gradient-glow);
-    color: white;
-    border: none;
-    border-radius: var(--border-radius-sm);
-    font-size: 1rem;
-    cursor: pointer;
-    transition: transform 0.1s, filter 0.3s;
-}
-
-button:hover {
-    filter: brightness(1.2);
-}
-
-button:active {
-    transform: scale(0.95);
-}
-
-/* === ERROR === */
-.error_logs {
-    color: #FF6B6B;
-    margin-bottom: 1rem;
-}
-
-/* === LINK REGISTER === */
-.register-link button {
-    color: var(--color-primario);
-    background: none;
-    border: none;
-    text-decoration: underline;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.register-link button:hover {
-    filter: brightness(1.2);
-}
-
-/* === TERMS & FOOTER === */
-.terms {
-    font-size: 0.8rem;
-    color: var(--color-texto-claro);
-    margin-top: 1rem;
-}
-
-.terms a {
-    color: var(--color-primario);
-    text-decoration: none;
-}
-
-.terms a:hover {
-    text-decoration: underline;
-}
-
-footer {
-    margin-top: 1rem;
-    font-size: 0.75rem;
-    color: var(--color-texto-claro);
-}
-
-/* === ANIMACION CONTAINER === */
-@keyframes fadeInScale {
-    from { opacity: 0; transform: scale(0.98); }
-    to { opacity: 1; transform: scale(1); }
-}
