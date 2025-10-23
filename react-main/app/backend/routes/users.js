@@ -45,6 +45,33 @@ router.put("/:id", async (req, res) => {
   }
 });
 
+const Post = require('../models/Post');
+
+router.get('/:userId/posts', async (req, res) => {
+  try {
+    const posts = await Post.find({ user_id: req.params.userId }).populate('user_id', 'username email');
+    res.json(posts);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE user y sus posts
+router.delete('/:id', async (req, res) => {
+  try {
+    const deletedUser = await User.findByIdAndDelete(req.params.id);
+    if (!deletedUser) return res.status(404).json({ message: 'User not found' });
+
+    // Eliminación en cascada de posts
+    await Post.deleteMany({ user_id: req.params.id });
+
+    res.json({ message: 'User and their posts deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+
 // DELETE usuario
 router.delete("/:id", async (req, res) => {
   try {
