@@ -1,86 +1,46 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
+const crypto = require("crypto");
 
-// GET todos los usuarios
-router.get("/", async (req, res) => {
-  try {
-    const users = await User.find();
-    res.json(users);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-// GET usuario por ID
-router.get("/:id", async (req, res) => {
-  try {
-    const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
-    res.json(user);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-// POST crear usuario
+// Registro
 router.post("/", async (req, res) => {
-  try {
-    const user = new User(req.body);
-    const nuevo = await user.save();
-    res.status(201).json(nuevo);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-});
+  const { username, email, password } = req.body;
+  if (!username || !email || !password) return res.status(400).json({ message: "Faltan campos" });
 
-// PUT actualizar usuario
-router.put("/:id", async (req, res) => {
   try {
-    const actualizado = await User.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!actualizado) return res.status(404).json({ message: "Usuario no encontrado" });
-    res.json(actualizado);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-});
+    const existingUser = await User.findOne({ email });
+    if (existingUser) return res.status(400).json({ message: "Usuario ya registrado" });
 
-const Post = require('../models/Post');
+    const salt = crypto.randomBytes(16).toString("hex");
+    const passwordHash = crypto.pbkdf2Sync(password, salt, 100000, 64, "sha512").toString("hex");
 
-router.get('/:userId/posts', async (req, res) => {
-  try {
-    const posts = await Post.find({ user_id: req.params.userId }).populate('user_id', 'username email');
-    res.json(posts);
+    const newUser = new User({ username, email, passwordHash, salt });
+    await newUser.save();
+
+    res.status(201).json({ message: "Usuario creado correctamente" });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Error del servidor" });
   }
 });
 
-// DELETE user y sus posts
-router.delete('/:id', async (req, res) => {
+// Login
+router.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) return res.status(400).json({ message: "Faltan campos" });
+
   try {
-    const deletedUser = await User.findByIdAndDelete(req.params.id);
-    if (!deletedUser) return res.status(404).json({ message: 'User not found' });
+    const user = await User.findOne({ email });
+    if (!user || !user.verifyPassword(password))
+      return res.status(401).json({ message: "Credenciales incorrectas" });
 
-    // Eliminación en cascada de posts
-    await Post.deleteMany({ user_id: req.params.id });
-
-    res.json({ message: 'User and their posts deleted' });
+    res.json({ message: "Login correcto", user: { id: user._id, username: user.username } });
   } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-
-// DELETE usuario
-router.delete("/:id", async (req, res) => {
-  try {
-    const eliminado = await User.findByIdAndDelete(req.params.id);
-    if (!eliminado) return res.status(404).json({ message: "Usuario no encontrado" });
-    res.json({ message: "Usuario eliminado correctamente" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error(err);
+    res.status(500).json({ message: "Error del servidor" });
   }
 });
 
 module.exports = router;
+

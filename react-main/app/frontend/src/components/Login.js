@@ -1,52 +1,59 @@
 import React, { useState } from 'react';
 import './cssLogin.css';
-import Register from './Register'; // 👈 Importamos directamente el componente
+import Register from './Register';
 
 function Login() {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [shakeField, setShakeField] = useState('');
-  const [showRegister, setShowRegister] = useState(false); // 👈 Nueva variable
+  const [showRegister, setShowRegister] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  // URL del backend según entorno
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
-  const triggerShake = (field) => {
-    setShakeField(field);
-    setTimeout(() => setShakeField(''), 300);
-  };
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const triggerShake = (field) => { setShakeField(field); setTimeout(() => setShakeField(''), 300); };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     setError('');
 
-    if (!formData.username.trim()) {
-      setError('El campo "username" no puede estar vacío.');
-      triggerShake('username');
-      return;
-    }
+    if (!formData.username.trim()) { setError('El campo "username" no puede estar vacío.'); triggerShake('username'); return; }
+    if (!formData.password) { setError('El campo "password" no puede estar vacío.'); triggerShake('password'); return; }
 
-    if (!formData.password) {
-      setError('El campo "password" no puede estar vacío.');
-      triggerShake('password');
-      return;
-    }
+    try {
+      // Hacemos fetch al endpoint de login
+      const response = await fetch(`${API_URL}/api/users/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: formData.username, // asumimos que login usa email como en backend
+          password: formData.password
+        })
+      });
 
-    console.log('Login:', formData);
-    alert('Login exitoso');
-    setFormData({ username: '', password: '' });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || 'Credenciales incorrectas');
+        return;
+      }
+
+      // Login correcto
+      alert(`Login exitoso 👏 Bienvenido ${data.user.username}`);
+      setFormData({ username: '', password: '' });
+    } catch (err) {
+      console.error(err);
+      setError('No se pudo conectar con el servidor.');
+    }
   };
 
-  // 👇 Si el usuario elige registrarse, renderizamos el otro componente
-  if (showRegister) {
-    return <Register />;
-  }
+  if (showRegister) return <Register />;
 
   return (
     <div className="register-container">
       <h2>Iniciar Sesión</h2>
       <form onSubmit={(e) => e.preventDefault()}>
-        <label>Username</label>
+        <label>Username / Email</label>
         <input
           name="username"
           type="text"
@@ -65,11 +72,10 @@ function Login() {
         />
 
         <button type="button" onClick={handleLogin}>Login</button>
-      </form><br/>
+      </form>
 
-      <div className="error_logs" style={{ color: 'red' }}>{error}</div>
+      {error && <div style={{ color: 'red' }}>{error}</div>}
 
-      {/* 🔹 Aquí cambiamos el enlace para mostrar Register sin router */}
       <p className="register-link">
         ¿No tienes aún una cuenta?{' '}
         <button
@@ -100,4 +106,3 @@ function Login() {
 }
 
 export default Login;
-
