@@ -8,8 +8,7 @@ import Home from "./components/Home";
 function App() {
   return (
     <div>
-      <Reels />
-      <Home />
+      <Login />
     </div>
   );
 }
