@@ -1,25 +1,26 @@
+# app/backend/Dockerfile
 FROM node:20
 
-# Crear usuario sin root
-RUN useradd --user-group --create-home appuser
+# Crear usuario no root
+RUN useradd -m appuser
 
-# Crear carpeta y asignar permisos
-RUN mkdir -p /home/appuser/app/node_modules && chown -R appuser:appuser /home/appuser/app
-
-USER appuser
+# Definir directorio de trabajo
 WORKDIR /home/appuser/app
 
 # Copiar package.json y package-lock.json
-COPY --chown=appuser:appuser package*.json ./
+COPY package*.json ./
 
-# Instalar dependencias
+# Instalar dependencias dentro de la imagen
 RUN npm install
 
-# Copiar todo el código
-COPY --chown=appuser:appuser . .
+# Copiar el resto del código
+COPY . .
 
-# Puerto expuesto
+# Cambiar a usuario no root
+USER appuser
+
+# Exponer el puerto que usamos
 EXPOSE 5000
 
-# Comando por defecto
+# Comando por defecto para arrancar el backend
 CMD ["node", "index.js"]
