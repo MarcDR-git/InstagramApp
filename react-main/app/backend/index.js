@@ -3,6 +3,8 @@ const connectDB = require("./db");
 require("dotenv").config();
 
 const app = express();
+const postRoutes = require('./routes/post');
+app.use('/api/posts', postRoutes);
 
 // Middleware JSON
 app.use(express.json());

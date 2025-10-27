@@ -1,0 +1,137 @@
+import React, { useState, useEffect } from "react";
+import "./cssPerfil.css";
+
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+const Perfil = () => {
+  const [posts, setPosts] = useState([]);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    // 🔹 Recuperar el usuario logueado
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (!storedUser) {
+      alert("Debes iniciar sesión primero");
+      window.location.href = "/login";
+      return;
+    }
+    setUser(storedUser);
+
+    // 🔹 Cargar sus publicaciones desde la API
+    const fetchPosts = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/users/${storedUser.id}/posts`);
+        const data = await res.json();
+        setPosts(data);
+      } catch (error) {
+        console.error("Error al cargar publicaciones:", error);
+      }
+    };
+
+    fetchPosts();
+  }, []);
+
+  if (!user) return <p>Cargando usuario...</p>;
+
+  return (
+    <div className="perfil-container">
+      {/* HEADER */}
+      <header className="perfil-header">
+        <div className="app-navbar">
+          <div className="home-button"><span>HOME</span></div>
+          <div className="settings-icon">⚙️</div>
+        </div>
+
+        <div className="header-top">
+          <div className="foto-perfil-wrapper">
+            <div className="foto-perfil">FOTO</div>
+          </div>
+
+          <div className="datos-usuario">
+            <h2 className="nombre-usuario">@{user.username}</h2>
+            <span className="nombre-texto">{user.email}</span>
+
+            <div className="contadores-grid">
+              <div className="contador-item">
+                <span className="numero">{posts.length}</span>
+                <span className="etiqueta">Publicaciones</span>
+              </div>
+              <div className="contador-item">
+                <span className="numero">1200</span>
+                <span className="etiqueta">Seguidores</span>
+              </div>
+              <div className="contador-item">
+                <span className="numero">580</span>
+                <span className="etiqueta">Seguidos</span>
+              </div>
+            </div>
+
+            <p className="descripcion-texto">
+              Esto es una versión beta, es una descripción.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {/* DESTACADAS */}
+      <section className="destacadas-scroll">
+        <div className="destacada-item">
+          <div className="destacada-circulo">+</div>
+          <span>Añadir</span>
+        </div>
+        <div className="destacada-item">
+          <div className="destacada-circulo"></div>
+          <span>Viajes</span>
+        </div>
+        <div className="destacada-item">
+          <div className="destacada-circulo"></div>
+          <span>Diseño</span>
+        </div>
+        <div className="destacada-item">
+          <div className="destacada-circulo"></div>
+          <span>Vida</span>
+        </div>
+      </section>
+
+      {/* TABS */}
+      <nav className="perfil-tabs">
+        <button className="tab activa">Publicaciones</button>
+        <button className="tab">Guardados</button>
+        <button className="tab">Etiquetas</button>
+        <div className="tab-indicator"></div>
+      </nav>
+
+      {/* GRILLA DE POSTS */}
+      <section className="perfil-grid">
+        {posts.length > 0 ? (
+          posts.map((post, index) => (
+            <div
+              key={post._id}
+              className="post-item"
+              style={{ "--delay": `${0.1 * (index + 1)}s` }}
+            >
+              <img
+                src={post.url_imatge || "https://via.placeholder.com/300"}
+                alt={post.títol}
+                className="post-img"
+              />
+            </div>
+          ))
+        ) : (
+          <p className="sin-posts">No hay publicaciones aún</p>
+        )}
+      </section>
+
+      {/* FOOTER */}
+      <footer className="perfil-footer">
+        <div className="footer-icon">🏠</div>
+        <div className="footer-icon">🔍</div>
+        <div className="footer-icon center">➕</div>
+        <div className="footer-icon">❤️</div>
+        <div className="footer-icon">👤</div>
+      </footer>
+    </div>
+  );
+};
+
+export default Perfil;
