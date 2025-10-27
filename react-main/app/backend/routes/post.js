@@ -16,27 +16,33 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const post = await Post.findById(req.params.id).populate('user_id', 'username email');
-    if (!post) return res.status(404).json({ message: 'Post no trobat' });
+    if (!post) return res.status(404).json({ message: 'Post no encontrado' });
     res.json(post);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// ✅ NEW: GET all posts from a specific user
+// ✅ GET all posts from a specific user
 router.get('/user/:userId', async (req, res) => {
   try {
     const posts = await Post.find({ user_id: req.params.userId }).populate('user_id', 'username email');
     res.json(posts);
   } catch (err) {
-    res.status(500).json({ message: 'Error al obtenir les publicacions de l’usuari', error: err.message });
+    res.status(500).json({ message: 'Error al obtener las publicaciones del usuario', error: err.message });
   }
 });
 
 // ✅ POST create post
 router.post('/', async (req, res) => {
-  const { títol, contingut, url_imatge, user_id } = req.body;
-  const post = new Post({ títol, contingut, url_imatge, user_id });
+  const { titulo, contenido, url_imagen, user_id } = req.body;
+
+  // Validación mínima
+  if (!titulo || !contenido || !user_id) {
+    return res.status(400).json({ message: 'Faltan campos obligatorios' });
+  }
+
+  const post = new Post({ titulo, contenido, url_imagen, user_id });
 
   try {
     const newPost = await post.save();
@@ -54,7 +60,7 @@ router.put('/:id', async (req, res) => {
       req.body,
       { new: true, runValidators: true }
     );
-    if (!updatedPost) return res.status(404).json({ message: 'Post no trobat' });
+    if (!updatedPost) return res.status(404).json({ message: 'Post no encontrado' });
     res.json(updatedPost);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -65,8 +71,8 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   try {
     const deletedPost = await Post.findByIdAndDelete(req.params.id);
-    if (!deletedPost) return res.status(404).json({ message: 'Post no trobat' });
-    res.json({ message: 'Post eliminat correctament' });
+    if (!deletedPost) return res.status(404).json({ message: 'Post no encontrado' });
+    res.json({ message: 'Post eliminado correctamente' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
