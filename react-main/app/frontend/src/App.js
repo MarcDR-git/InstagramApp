@@ -4,11 +4,13 @@ import Login from "./components/Login";
 import Post from "./components/Post";
 import Reels from "./components/Reels";
 import Home from "./components/Home";
+import Perfil from "./components/Perfil";
+
 
 function App() {
   return (
     <div>
-      <Login />
+      <Perfil />
     </div>
   );
 }

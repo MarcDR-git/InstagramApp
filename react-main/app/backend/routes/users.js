@@ -1,71 +1,77 @@
 const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
-const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
-/**
- * ✅ Registro de usuario nuevo (POST /api/users)
- */
+// ✅ Crear nuevo usuario (registro)
 router.post("/", async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
-    // Validación básica
+    // Validar campos
     if (!username || !email || !password) {
       return res.status(400).json({ message: "Faltan campos obligatorios" });
     }
 
-    // Comprobar si ya existe el usuario
-    const userExistente = await User.findOne({ email });
-    if (userExistente) {
-      return res.status(400).json({ message: "El usuario ya existe" });
+    // Verificar si el usuario o email ya existen
+    const existingUser = await User.findOne({ $or: [{ username }, { email }] });
+    if (existingUser) {
+      return res.status(400).json({ message: "El usuario o email ya existen" });
     }
 
-    // Generar hash y salt
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    // Generar salt y hash
+    const salt = crypto.randomBytes(16).toString("hex");
+    const passwordHash = crypto
+      .pbkdf2Sync(password, salt, 100000, 64, "sha512")
+      .toString("hex");
 
     // Crear y guardar usuario
-    const nuevoUsuario = new User({
+    const newUser = new User({
       username,
       email,
       passwordHash,
-      salt
+      salt,
     });
 
-    const usuarioGuardado = await nuevoUsuario.save();
+    await newUser.save();
+
     res.status(201).json({
-      id: usuarioGuardado._id,
-      username: usuarioGuardado.username,
-      email: usuarioGuardado.email
+      message: "Usuario creado correctamente",
+      user: {
+        id: newUser._id,
+        username: newUser.username,
+        email: newUser.email,
+      },
     });
   } catch (err) {
-    res.status(500).json({ message: "Error al crear usuario", error: err.message });
+    res.status(500).json({ message: "Error al crear el usuario", error: err.message });
   }
 });
 
-/**
- * ✅ Login de usuario (POST /api/users/login)
- */
+// ✅ Login
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Buscar usuario por email
     const user = await User.findOne({ email });
     if (!user) return res.status(400).json({ message: "Usuario no encontrado" });
 
-    // Comparar contraseñas
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) return res.status(400).json({ message: "Contraseña incorrecta" });
+    // Verificar contraseña
+    const hash = crypto
+      .pbkdf2Sync(password, user.salt, 100000, 64, "sha512")
+      .toString("hex");
 
-    // Responder con datos del usuario
+    if (hash !== user.passwordHash) {
+      return res.status(400).json({ message: "Contraseña incorrecta" });
+    }
+
     res.json({
+      message: "Login exitoso",
       user: {
         id: user._id,
         username: user.username,
-        email: user.email
-      }
+        email: user.email,
+      },
     });
   } catch (err) {
     res.status(500).json({ message: "Error en el servidor", error: err.message });
@@ -73,4 +79,3 @@ router.post("/login", async (req, res) => {
 });
 
 module.exports = router;
-
