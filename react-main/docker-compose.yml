@@ -11,6 +11,7 @@ services:
     # No montamos la carpeta local para no sobrescribir node_modules
     volumes:
       - /home/appuser/app/node_modules
+      - ./app/tls:/home/appuser/app/tls:ro  # Montamos TLS para backend
     environment:
       - NODE_ENV=development
     depends_on:
@@ -27,8 +28,13 @@ services:
     volumes:
       - ./app/frontend:/home/appuser/app
       - /home/appuser/app/node_modules
+      - ./app/tls:/home/appuser/app/tls:ro  # Montamos TLS para frontend
     environment:
       - NODE_ENV=development
+      - HTTPS=true
+      - SSL_CRT_FILE=/home/appuser/app/tls/server.crt
+      - SSL_KEY_FILE=/home/appuser/app/tls/server.key
+      - HOST=0.0.0.0
 
   mongo:
     image: mongo:6
