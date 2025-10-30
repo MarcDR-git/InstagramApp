@@ -8,6 +8,7 @@ services:
     container_name: myproject-backend
     ports:
       - "5000:5000"
+    # No montamos la carpeta local para no sobrescribir node_modules
     volumes:
       - /home/appuser/app/node_modules
       - ./app/tls:/home/appuser/app/tls:ro  # Montamos TLS para backend
@@ -23,6 +24,7 @@ services:
     container_name: myproject-frontend
     ports:
       - "3000:3000"
+    # Podemos montar la carpeta local para desarrollo
     volumes:
       - ./app/frontend:/home/appuser/app
       - /home/appuser/app/node_modules
@@ -47,5 +49,3 @@ services:
 
 volumes:
   mongo-data:
-
-

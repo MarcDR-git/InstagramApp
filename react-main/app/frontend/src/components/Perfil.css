@@ -12,6 +12,7 @@
     --border-radius-sm: 8px;
   }
   
+  /* === GLOBAL === */
   body {
     background-color: var(--color-fondo);
     color: var(--color-texto);
