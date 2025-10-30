@@ -7,17 +7,6 @@ const app = express();
 // ✅ Middleware para JSON (debe ir antes de las rutas)
 app.use(express.json());
 
-// ✅ Conectar a MongoDB
-connectDB();
-
-// ✅ Importar rutas
-const userRoutes = require("./routes/users");
-const postRoutes = require("./routes/post");
-
-// ✅ Usar las rutas
-app.use("/api/users", userRoutes);
-app.use("/api/posts", postRoutes);
-
 // ✅ CORS (opcional)
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -26,6 +15,20 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(200);
   next();
 });
+
+// ✅ Conectar a MongoDB
+connectDB();
+
+// ✅ Servir archivos subidos (antes de las rutas)
+app.use('/uploads', express.static('uploads'));
+
+// ✅ Importar rutas
+const userRoutes = require("./routes/users");
+const postRoutes = require("./routes/post");
+
+// ✅ Usar las rutas
+app.use("/api/users", userRoutes);
+app.use("/api/posts", postRoutes);
 
 // ✅ Ruta base
 app.get("/", (req, res) => res.send("Servidor API funcionando 🚀"));

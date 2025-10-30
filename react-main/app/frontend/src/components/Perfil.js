@@ -20,8 +20,7 @@ const Perfil = () => {
     // 🔹 Cargar sus publicaciones desde la API
     const fetchPosts = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/users/${storedUser.id}/posts`);
-        const data = await res.json();
+        const res = await fetch(`${API_URL}/api/posts/user/${storedUser.id}`);        const data = await res.json();
         setPosts(data);
       } catch (error) {
         console.error("Error al cargar publicaciones:", error);
@@ -103,24 +102,24 @@ const Perfil = () => {
 
       {/* GRILLA DE POSTS */}
       <section className="perfil-grid">
-        {posts.length > 0 ? (
-          posts.map((post, index) => (
-            <div
-              key={post._id}
-              className="post-item"
-              style={{ "--delay": `${0.1 * (index + 1)}s` }}
-            >
-              <img
-                src={post.url_imatge || "https://via.placeholder.com/300"}
-                alt={post.títol}
-                className="post-img"
-              />
-            </div>
-          ))
-        ) : (
-          <p className="sin-posts">No hay publicaciones aún</p>
-        )}
-      </section>
+  {posts.length > 0 ? (
+    posts.map((post, index) => (
+      <div
+        key={post._id}
+        className="post-item"
+        style={{ "--delay": `${0.1 * (index + 1)}s` }}
+      >
+        <img
+          src={post.url_imagen ? `${API_URL}${post.url_imagen}` : "https://via.placeholder.com/300"}
+          alt={post.titulo}
+          className="post-img"
+        />
+      </div>
+    ))
+  ) : (
+    <p className="sin-posts">No hay publicaciones aún</p>
+  )}
+</section>
 
       {/* FOOTER */}
       <footer className="perfil-footer">

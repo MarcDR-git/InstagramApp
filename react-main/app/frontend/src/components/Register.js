@@ -38,17 +38,24 @@ function Register() {
           password: formData.password
         })
       });
-
-      const data = await response.json();
-
+    
+      let data;
+      try {
+        data = await response.json();
+      } catch (jsonErr) {
+        console.error("Error parseando JSON:", jsonErr);
+        console.error("Respuesta del servidor (texto):", await response.text());
+        throw new Error("Respuesta del servidor no es JSON");
+      }
+    
       if (!response.ok) setError(data.message || 'Error en el registro');
       else {
         setSuccess('Registro exitoso ✅');
         setFormData({ username: '', email: '', password: '', confirmPassword: '' });
       }
     } catch (err) {
-      setError('No se pudo conectar con el servidor.');
-      console.error(err);
+      setError('Error real: ' + err.message);
+      console.error("Error completo:", err);
     }
   };
 
