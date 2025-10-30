@@ -1,23 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-
-// Configuración de multer
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const uploadDir = 'uploads/';
-    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
-    cb(null, uploadDir);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  }
-});
-const upload = multer({ storage: storage });
 
 // ✅ GET all posts
 router.get('/', async (req, res) => {
@@ -50,26 +33,19 @@ router.get('/user/:userId', async (req, res) => {
   }
 });
 
-// ✅ POST create post (soporta URL o imagen real)
-router.post('/', upload.single('imagen'), async (req, res) => {
+// ✅ POST create post (solo con URL de imagen)
+router.post('/', async (req, res) => {
   const { titulo, contenido, user_id, url_imagen } = req.body;
 
   if (!titulo || !contenido || !user_id) {
     return res.status(400).json({ message: 'Faltan campos obligatorios' });
   }
 
-  let imagenURL = url_imagen || null;
-
-  // Si se sube un archivo real, sobreescribimos la URL
-  if (req.file) {
-    imagenURL = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
-  }
-
   const post = new Post({
     titulo,
     contenido,
     user_id,
-    url_imagen: imagenURL
+    url_imagen: url_imagen || null
   });
 
   try {
@@ -80,21 +56,17 @@ router.post('/', upload.single('imagen'), async (req, res) => {
   }
 });
 
-// ✅ PUT update post
-router.put('/:id', upload.single('imagen'), async (req, res) => {
+// ✅ PUT update post (solo con URL de imagen)
+router.put('/:id', async (req, res) => {
   try {
     const updateData = { ...req.body };
-
-    // Si hay imagen nueva, generar URL
-    if (req.file) {
-      updateData.url_imagen = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
-    }
 
     const updatedPost = await Post.findByIdAndUpdate(
       req.params.id,
       updateData,
       { new: true, runValidators: true }
     );
+
     if (!updatedPost) return res.status(404).json({ message: 'Post no encontrado' });
     res.json(updatedPost);
   } catch (err) {
