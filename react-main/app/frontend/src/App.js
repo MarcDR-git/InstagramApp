@@ -10,7 +10,7 @@ import Perfil from "./components/Perfil";
 function App() {
   return (
     <div>
-      <Perfil />
+      <Home />
     </div>
   );
 }

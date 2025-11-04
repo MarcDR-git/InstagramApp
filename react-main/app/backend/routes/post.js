@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
 
-// ✅ GET all posts
+// GET all posts
 router.get('/', async (req, res) => {
   try {
     const posts = await Post.find().populate('user_id', 'username email');
@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ✅ GET post by id
+// GET post by id
 router.get('/:id', async (req, res) => {
   try {
     const post = await Post.findById(req.params.id).populate('user_id', 'username email');
@@ -23,7 +23,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// ✅ GET all posts from a specific user
+// GET all posts
 router.get('/user/:userId', async (req, res) => {
   try {
     const posts = await Post.find({ user_id: req.params.userId }).populate('user_id', 'username email');
@@ -33,7 +33,7 @@ router.get('/user/:userId', async (req, res) => {
   }
 });
 
-// ✅ POST create post (solo con URL de imagen)
+// Create post
 router.post('/', async (req, res) => {
   const { titulo, contenido, user_id, url_imagen } = req.body;
 
@@ -56,7 +56,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// ✅ PUT update post (solo con URL de imagen)
+// Update post
 router.put('/:id', async (req, res) => {
   try {
     const updateData = { ...req.body };
@@ -74,7 +74,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// ✅ DELETE post
+// DELETE
 router.delete('/:id', async (req, res) => {
   try {
     const deletedPost = await Post.findByIdAndDelete(req.params.id);
