@@ -8,56 +8,48 @@ function Register() {
     password: '',
     confirmPassword: ''
   });
-
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [shakeField, setShakeField] = useState('');
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  // URL de backend según entorno
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
-  const triggerShake = (field) => {
-    setShakeField(field);
-    setTimeout(() => setShakeField(''), 300); // Quitar clase después de la animación
-  };
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const triggerShake = (field) => { setShakeField(field); setTimeout(() => setShakeField(''), 300); };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     setError('');
+    setSuccess('');
 
-    if (!formData.username.trim()) {
-      setError('El campo username no puede estar vacío.');
-      triggerShake('username');
-      return;
+    if (!formData.username.trim()) { setError('Username vacío'); triggerShake('username'); return; }
+    if (!formData.email.trim()) { setError('Email vacío'); triggerShake('email'); return; }
+    if (!formData.password) { setError('Contraseña vacía'); triggerShake('password'); return; }
+    if (!formData.confirmPassword) { setError('Confirmación vacía'); triggerShake('confirmPassword'); return; }
+    if (formData.password !== formData.confirmPassword) { setError('Contraseñas no coinciden'); triggerShake('password'); triggerShake('confirmPassword'); return; }
+
+    try {
+      const response = await fetch(`${API_URL}/api/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: formData.username,
+          email: formData.email,
+          password: formData.password
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) setError(data.message || 'Error en el registro');
+      else {
+        setSuccess('Registro exitoso ✅');
+        setFormData({ username: '', email: '', password: '', confirmPassword: '' });
+      }
+    } catch (err) {
+      setError('No se pudo conectar con el servidor.');
+      console.error(err);
     }
-
-    if (!formData.email.trim()) {
-      setError('El campo email no puede estar vacío.');
-      triggerShake('email');
-      return;
-    }
-
-    if (!formData.password) {
-      setError('La contraseña no puede estar vacía.');
-      triggerShake('password');
-      return;
-    }
-
-    if (!formData.confirmPassword) {
-      setError('La confirmación de contraseña no puede estar vacía.');
-      triggerShake('confirmPassword');
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Las contraseñas no coinciden.');
-      triggerShake('password');
-      triggerShake('confirmPassword');
-      return;
-    }
-
-    console.log('Usuario registrado:', formData);
-    alert('Registro exitoso');
-    setFormData({ username: '', email: '', password: '', confirmPassword: '' });
   };
 
   return (
@@ -65,42 +57,23 @@ function Register() {
       <h2>Registro</h2>
       <form onSubmit={(e) => e.preventDefault()}>
         <label>Username</label>
-        <input
-          name="username"
-          value={formData.username}
-          onChange={handleChange}
-          className={`input-field ${shakeField === 'username' ? 'shake' : ''}`}
-        />
+        <input name="username" value={formData.username} onChange={handleChange} className={`input-field ${shakeField==='username'?'shake':''}`} />
 
         <label>Email</label>
-        <input
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          className={`input-field ${shakeField === 'email' ? 'shake' : ''}`}
-        />
+        <input name="email" value={formData.email} onChange={handleChange} className={`input-field ${shakeField==='email'?'shake':''}`} />
 
         <label>Password</label>
-        <input
-          name="password"
-          type="password"
-          value={formData.password}
-          onChange={handleChange}
-          className={`input-field ${shakeField === 'password' ? 'shake' : ''}`}
-        />
+        <input name="password" type="password" value={formData.password} onChange={handleChange} className={`input-field ${shakeField==='password'?'shake':''}`} />
 
         <label>Confirm Password</label>
-        <input
-          name="confirmPassword"
-          type="password"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          className={`input-field ${shakeField === 'confirmPassword' ? 'shake' : ''}`}
-        />
+        <input name="confirmPassword" type="password" value={formData.confirmPassword} onChange={handleChange} className={`input-field ${shakeField==='confirmPassword'?'shake':''}`} />
 
         <button type="button" onClick={handleRegister}>Registrarse</button>
-      </form><br/>
-      <div className="error_logs" style={{ color: 'red' }}>{error}</div>
+      </form>
+
+      {error && <div style={{color:'red'}}>{error}</div>}
+      {success && <div style={{color:'green'}}>{success}</div>}
+
       <p className="terms">
         Al iniciar sesión aceptas los{' '}
         <a href="#" style={{ color: '#007bff', textDecoration: 'none' }}>
@@ -111,7 +84,7 @@ function Register() {
 
       <footer>© 2025 Instagram</footer>
     </div>
-  );  
+  );
 }
 
 export default Register;
