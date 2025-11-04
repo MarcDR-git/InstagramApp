@@ -12,9 +12,16 @@ function App() {
 
   return (
     <div>
-      <Home />
+      {page === "login" && <Login setPage={setPage} />}
+      {page === "register" && <Register setPage={setPage} />}
+      {page === "home" && <Home setPage={setPage} />}
+      {page === "post" && <Post setPage={setPage} />}
+      {page === "reels" && <Reels setPage={setPage} />}
+      {page === "perfil" && <Perfil setPage={setPage} />}
+      {page === "search" && <Search setPage={setPage} />}
     </div>
   );
 }
 
 export default App;
+
