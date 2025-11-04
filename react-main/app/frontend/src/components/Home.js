@@ -47,8 +47,9 @@ const Home = () => {
     setLikes((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const link = "https://es.wikipedia.org/wiki/Wikipedia:Portada"
   const sharePost = () => {
-    alert("¡Link compartido!");
+    navigator.clipboard.writeText(link).then(() => alert("Link copiado"))
   };
 
   const handleDoubleClick = (id) => {
