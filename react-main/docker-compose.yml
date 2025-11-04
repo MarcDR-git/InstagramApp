@@ -12,6 +12,8 @@ services:
     volumes:
       - /home/appuser/app/node_modules
       - ./app/tls:/home/appuser/app/tls:ro  # Montamos TLS para backend
+    env_file:
+      - ./app/backend/.env  # ✅ Carga automática de variables de entorno
     environment:
       - NODE_ENV=development
     depends_on:
