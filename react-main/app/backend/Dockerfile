@@ -1,26 +1,24 @@
 FROM node:20
 
-# Crear usuario no root
+# Crear un usuario sin permisos de root
 RUN useradd -m appuser
-
-# Crear directorio de trabajo y asignarle permisos
 WORKDIR /home/appuser/app
-RUN chown -R appuser:appuser /home/appuser/app
 
-# Copiar package.json y package-lock.json (si existe)
+# Copiar los archivos de dependencias
 COPY package*.json ./
 
-# Instalar dependencias **como root**
-RUN npm install
+# Instalar dependencias dentro del contenedor (no requiere root)
+RUN npm install --no-optional
 
-# Copiar todo el código **como appuser**
-COPY --chown=appuser:appuser . .
+# Copiar el resto del proyecto
+COPY . .
 
-# Cambiar a usuario no root
+# Dar permisos al usuario
+RUN chown -R appuser:appuser /home/appuser/app
+
+# Cambiar al usuario sin root
 USER appuser
 
-# Exponer puerto
 EXPOSE 5000
 
-# Comando por defecto
-CMD ["node", "index.js"]
+CMD ["npm", "start"]
