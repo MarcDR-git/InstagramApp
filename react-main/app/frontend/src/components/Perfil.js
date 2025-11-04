@@ -1,22 +1,40 @@
-import React, { useEffect } from "react";
-import "./Perfil.css";
+import React, { useState, useEffect } from "react";
+import "./cssPerfil.css";
 
-function Perfil({ setPage }) {
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+const Perfil = () => {
+  const [posts, setPosts] = useState([]);
+  const [user, setUser] = useState(null);
+
   useEffect(() => {
-    const tabs = document.querySelectorAll(".tab");
-    const indicator = document.querySelector(".tab-indicator");
+    // 🔹 Recuperar el usuario logueado
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (!storedUser) {
+      alert("Debes iniciar sesión primero");
+      window.location.href = "/login";
+      return;
+    }
+    setUser(storedUser);
 
-    tabs.forEach((tab, i) => {
-      tab.addEventListener("click", () => {
-        document.querySelector(".tab.activa")?.classList.remove("activa");
-        tab.classList.add("activa");
-        indicator.style.transform = `translateX(${i * 100}%)`;
-      });
-    });
+    // 🔹 Cargar sus publicaciones desde la API
+    const fetchPosts = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/posts/user/${storedUser.id}`);        const data = await res.json();
+        setPosts(data);
+      } catch (error) {
+        console.error("Error al cargar publicaciones:", error);
+      }
+    };
+
+    fetchPosts();
   }, []);
+
+  if (!user) return <p>Cargando usuario...</p>;
 
   return (
     <div className="perfil-container">
+      {/* HEADER */}
       <header className="perfil-header">
         <div className="app-navbar">
           <div className="home-button"><span>HOME</span></div>
@@ -29,12 +47,12 @@ function Perfil({ setPage }) {
           </div>
 
           <div className="datos-usuario">
-            <h2 className="nombre-usuario">@NicoMatEric</h2>
-            <span className="nombre-texto">NicoMatEric</span>
+            <h2 className="nombre-usuario">@{user.username}</h2>
+            <span className="nombre-texto">{user.email}</span>
 
             <div className="contadores-grid">
               <div className="contador-item">
-                <span className="numero">34</span>
+                <span className="numero">{posts.length}</span>
                 <span className="etiqueta">Publicaciones</span>
               </div>
               <div className="contador-item">
@@ -48,12 +66,13 @@ function Perfil({ setPage }) {
             </div>
 
             <p className="descripcion-texto">
-              Esto es una versión beta, es una descripción
+              Esto es una versión beta, es una descripción.
             </p>
           </div>
         </div>
       </header>
 
+      {/* DESTACADAS */}
       <section className="destacadas-scroll">
         <div className="destacada-item">
           <div className="destacada-circulo">+</div>
@@ -73,6 +92,7 @@ function Perfil({ setPage }) {
         </div>
       </section>
 
+      {/* TABS */}
       <nav className="perfil-tabs">
         <button className="tab activa">Publicaciones</button>
         <button className="tab">Guardados</button>
@@ -80,16 +100,28 @@ function Perfil({ setPage }) {
         <div className="tab-indicator"></div>
       </nav>
 
+      {/* GRILLA DE POSTS */}
       <section className="perfil-grid">
-        <div className="post-item" style={{ "--delay": "0.1s" }}></div>
-        <div className="post-item" style={{ "--delay": "0.2s" }}></div>
-        <div className="post-item" style={{ "--delay": "0.3s" }}></div>
-        <div className="post-item" style={{ "--delay": "0.4s" }}></div>
-        <div className="post-item" style={{ "--delay": "0.5s" }}></div>
-        <div className="post-item" style={{ "--delay": "0.6s" }}></div>
-      </section>
+  {posts.length > 0 ? (
+    posts.map((post, index) => (
+      <div
+        key={post._id}
+        className="post-item"
+        style={{ "--delay": `${0.1 * (index + 1)}s` }}
+      >
+        <img
+          src={post.url_imagen ? `${API_URL}${post.url_imagen}` : "https://via.placeholder.com/300"}
+          alt={post.titulo}
+          className="post-img"
+        />
+      </div>
+    ))
+  ) : (
+    <p className="sin-posts">No hay publicaciones aún</p>
+  )}
+</section>
 
-      {/* ✅ Footer conectado */}
+      {/* FOOTER */}
       <footer className="perfil-footer">
   <div className="footer-icon" onClick={() => setPage("home")}>🏠</div>
   <div className="footer-icon" onClick={() => setPage("search")}>🔍</div> {/* ✅ corregido */}
@@ -97,9 +129,8 @@ function Perfil({ setPage }) {
   <div className="footer-icon" onClick={() => setPage("reels")}>🎞️</div>
   <div className="footer-icon" onClick={() => setPage("perfil")}>👤</div>
 </footer>
-
     </div>
   );
-}
+};
 
 export default Perfil;

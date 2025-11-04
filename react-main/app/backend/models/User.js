@@ -9,7 +9,6 @@ const userSchema = new mongoose.Schema({
   data_registre: { type: Date, default: Date.now }
 });
 
-// Verificación de contraseña
 userSchema.methods.verifyPassword = function(password) {
   const hash = crypto.pbkdf2Sync(password, this.salt, 100000, 64, "sha512").toString("hex");
   return this.passwordHash === hash;

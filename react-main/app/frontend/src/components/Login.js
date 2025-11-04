@@ -39,8 +39,14 @@ function Login() {
       }
 
       // Login correcto
+      // 🔹 Guardar datos del usuario en localStorage
+      localStorage.setItem('user', JSON.stringify(data.user));
+
       alert(`Login exitoso 👏 Bienvenido ${data.user.username}`);
       setFormData({ username: '', password: '' });
+
+      // 🔹 Redirigir al perfil
+      window.location.href = '/perfil'; // Cambia si usas React Router
     } catch (err) {
       console.error(err);
       setError('No se pudo conectar con el servidor.');
