@@ -19,7 +19,7 @@ body {
     padding: 2rem;
     border-radius: 10px;
     box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-    width: 300px;
+    width: 330px;
     text-align: center;
 }
 
@@ -55,7 +55,7 @@ button {
     width: 100%;
     padding: 0.6rem;
     background-color: #007bff;
-    color: white;
+    color: rgb(255, 255, 255);
     border: none;
     border-radius: 5px;
     font-size: 1rem;

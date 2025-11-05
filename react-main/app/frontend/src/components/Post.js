@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./cssPost.css";
+import './general.css';
 
 function Post() {
   const [selectedImage, setSelectedImage] = useState(null);

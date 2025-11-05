@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, setPage } from "react";
 import "./cssPerfil.css";
+import './general.css';
+
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 

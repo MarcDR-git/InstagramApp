@@ -1,5 +1,6 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, setPage } from "react";
 import "./cssHome.css";
+import './general.css';
 
 const postsData = [
   {
@@ -107,13 +108,13 @@ const Home = () => {
       </div>
 
       {/* FOOTER */}
-      <div className="perfil-footer">
-        <div className="footer-icon">🏠</div>
-        <div className="footer-icon">🔍</div>
-        <div className="footer-icon center">➕</div>
-        <div className="footer-icon">❤</div>
-        <div className="footer-icon">👤</div>
-      </div>
+      <footer className="perfil-footer">
+  <div className="footer-icon" onClick={() => setPage("home")}>🏠</div>
+  <div className="footer-icon" onClick={() => setPage("search")}>🔍</div> {/* ✅ corregido */}
+  <div className="footer-icon center" onClick={() => setPage("post")}>➕</div>
+  <div className="footer-icon" onClick={() => setPage("reels")}>🎞️</div>
+  <div className="footer-icon" onClick={() => setPage("perfil")}>👤</div>
+</footer>
     </div>
   );
 };

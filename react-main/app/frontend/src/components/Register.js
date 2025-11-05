@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './cssRegister.css';
+import './general.css';
 
 function Register() {
   const [formData, setFormData] = useState({
