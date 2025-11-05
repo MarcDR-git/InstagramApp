@@ -1,0 +1,211 @@
+:root {
+  --color-fondo: #0D0D19;
+  --color-card: #181829;
+  --color-primario: #BB86FC;
+  --color-secundario: #03DAC6;
+  --color-texto: #E0E0E0;
+  --color-texto-claro: #8888AA;
+  --transition-speed: 0.3s;
+  --border-radius-lg: 16px;
+  --border-radius-sm: 8px;
+}
+
+/* GLOBAL */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* CONTENEDOR PRINCIPAL */
+.buscador-container {
+  width: 100%;
+  max-width: 450px;
+  display: flex;
+  flex-direction: column;
+  padding-top: 90px;
+  padding-bottom: 80px;
+}
+
+/* HEADER */
+.buscador-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--color-card);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #282840;
+  box-shadow: 0 0 10px rgba(187,134,252,0.2);
+  z-index: 1000;
+}
+
+.back-icon {
+  font-size: 22px;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: color var(--transition-speed);
+}
+.back-icon:hover {
+  color: var(--color-primario);
+}
+
+.input-buscar {
+  flex: 1;
+  background-color: #222238;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  padding: 10px 14px;
+  color: var(--color-texto);
+  font-size: 14px;
+  transition: all var(--transition-speed);
+}
+.input-buscar:focus {
+  outline: none;
+  box-shadow: 0 0 8px var(--color-primario);
+}
+.input-buscar::placeholder {
+  color: var(--color-texto-claro);
+}
+
+/* RECIENTES */
+.recientes-section {
+  padding: 16px;
+  animation: slideUpFadeIn 0.5s ease-out forwards;
+}
+
+.recientes-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.recientes-top h3 {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-primario);
+  text-shadow: 0 0 5px var(--color-primario), 0 0 10px var(--color-secundario);
+}
+
+.ver-todo {
+  color: var(--color-secundario);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--transition-speed);
+}
+.ver-todo:hover {
+  color: var(--color-primario);
+}
+
+.reciente-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-card);
+  border-radius: var(--border-radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+}
+.reciente-item:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 10px rgba(187,134,252,0.4);
+}
+
+/* FOTO DE PERFIL */
+.reciente-foto {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reciente-foto::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--color-fondo);
+}
+
+/* INFO */
+.reciente-info {
+  flex: 1;
+  margin-left: 80px;
+  display: flex;
+  flex-direction: column;
+}
+.usuario {
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.nombre {
+  font-size: 13px;
+  color: var(--color-texto-claro);
+}
+
+/* ICONO CERRAR */
+.cerrar {
+  font-size: 18px;
+  color: var(--color-texto-claro);
+  cursor: pointer;
+  transition: color var(--transition-speed);
+}
+.cerrar:hover {
+  color: var(--color-primario);
+}
+
+/* FOOTER FIJO */
+.perfil-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--color-card);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid #282840;
+  box-shadow: 0 0 10px rgba(187,134,252,0.2);
+  z-index: 1000;
+}
+
+.footer-icon {
+  font-size: 22px;
+  color: var(--color-texto);
+  opacity: 0.8;
+  transition: color var(--transition-speed), transform var(--transition-speed);
+  cursor: pointer;
+}
+.footer-icon:hover {
+  color: var(--color-primario);
+  transform: scale(1.1);
+}
+.footer-icon.activa {
+  color: var(--color-primario);
+  opacity: 1;
+}
+
+/* ANIMACIÓN ENTRADA */
+@keyframes slideUpFadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

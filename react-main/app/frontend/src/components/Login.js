@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import './cssLogin.css';
 import Register from './Register';
+import './general.css';
+
 
 function Login() {
   const [formData, setFormData] = useState({ username: '', password: '' });
@@ -82,7 +84,7 @@ function Login() {
 
       {error && <div style={{ color: 'red' }}>{error}</div>}
 
-      <p className="register-link">
+      <p className="register-link" style={{color:'black'}}>
         ¿No tienes aún una cuenta?{' '}
         <button
           onClick={() => setShowRegister(true)}

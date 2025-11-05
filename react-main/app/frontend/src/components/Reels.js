@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./cssReels.css";
+import './general.css';
 
 const reelsData = [
   { id: 1, video: "https://www.w3schools.com/html/mov_bbb.mp4", user: "@neonuser", caption: "Vibra con el código 💻⚡", likes: 0, comments: [] },
