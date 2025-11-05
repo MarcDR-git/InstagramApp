@@ -4,7 +4,7 @@ const User = require("../models/User");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
-// Registro
+// 📍 Registro
 router.post("/", async (req, res) => {
   const { username, email, password } = req.body;
   if (!username || !email || !password)
@@ -21,11 +21,10 @@ router.post("/", async (req, res) => {
     const newUser = new User({ username, email, passwordHash, salt });
     await newUser.save();
 
-    // Generar token JWT único para este usuario
     const token = jwt.sign(
       { id: newUser._id, username: newUser.username, email: newUser.email },
       process.env.JWT_SECRET,
-      { expiresIn: "2h" } // Expira en 2 horas
+      { expiresIn: "2h" }
     );
 
     res.status(201).json({
@@ -44,7 +43,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// Login
+// 📍 Login
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password)
@@ -55,7 +54,6 @@ router.post("/login", async (req, res) => {
     if (!user || !user.verifyPassword(password))
       return res.status(401).json({ message: "Credenciales incorrectas" });
 
-    // Generar nuevo token JWT cada vez que inicia sesión
     const token = jwt.sign(
       { id: user._id, username: user.username, email: user.email },
       process.env.JWT_SECRET,
@@ -75,6 +73,29 @@ router.post("/login", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Error del servidor" });
+  }
+});
+
+// ✅ Nueva ruta: Buscar usuarios
+router.get("/search", async (req, res) => {
+  const { query } = req.query;
+
+  console.log("🔍 Buscando usuarios con query:", query);
+
+  if (!query || query.trim() === "") {
+    return res.json([]);
+  }
+
+  try {
+    const users = await User.find(
+      { username: { $regex: query, $options: "i" } },
+      { username: 1, email: 1 }
+    ).limit(10);
+
+    res.json(users);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Error al buscar usuarios" });
   }
 });
 
