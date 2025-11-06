@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import "./Search.css";
+import "./cssSearch.css";
 
 function Search({ setPage }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
+  const [searchType, setSearchType] = useState("users"); // 👈 "users" o "posts"
 
   // Lógica de búsqueda
   useEffect(() => {
@@ -12,20 +13,24 @@ function Search({ setPage }) {
       return;
     }
 
-    // Llamada al backend
-    const fetchUsers = async () => {
+    const fetchResults = async () => {
       try {
-        const response = await fetch(`http://localhost:5000/api/users/search?query=${query}`);        const data = await response.json();
+        const endpoint =
+          searchType === "users"
+            ? `http://localhost:5000/api/users/search?query=${query}`
+            : `http://localhost:5000/api/posts/search?query=${query}`;
+
+        const response = await fetch(endpoint);
+        const data = await response.json();
         setResults(data);
       } catch (error) {
-        console.error("Error al buscar usuarios:", error);
+        console.error("Error al buscar:", error);
       }
     };
 
-    // Delay para no hacer llamadas por cada tecla
-    const delay = setTimeout(fetchUsers, 400);
+    const delay = setTimeout(fetchResults, 400);
     return () => clearTimeout(delay);
-  }, [query]);
+  }, [query, searchType]);
 
   return (
     <div className="buscador-container">
@@ -34,12 +39,28 @@ function Search({ setPage }) {
         <div className="back-icon" onClick={() => setPage("home")}>←</div>
         <input
           type="text"
-          placeholder="Buscar usuarios"
+          placeholder={`Buscar ${searchType === "users" ? "usuarios" : "posts"}`}
           className="input-buscar"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </header>
+
+      {/* Toggle entre usuarios y posts */}
+      <div className="toggle-container">
+        <button
+          className={`toggle-btn ${searchType === "users" ? "activo" : ""}`}
+          onClick={() => setSearchType("users")}
+        >
+          Usuarios
+        </button>
+        <button
+          className={`toggle-btn ${searchType === "posts" ? "activo" : ""}`}
+          onClick={() => setSearchType("posts")}
+        >
+          Posts
+        </button>
+      </div>
 
       {/* RESULTADOS */}
       <section className="recientes-section">
@@ -49,22 +70,32 @@ function Search({ setPage }) {
               <h3>Recientes</h3>
               <span className="ver-todo">Ver todo</span>
             </div>
-            {/* Aquí tus recientes fijos */}
+            {/* Aquí podrías mostrar recientes según tipo */}
           </>
         ) : (
           <>
-            <h3>Resultados</h3>
+            <h3>Resultados ({searchType === "users" ? "Usuarios" : "Posts"})</h3>
             {results.length > 0 ? (
-              results.map((user) => (
-                <div key={user._id} className="reciente-item">                  <div className="reciente-foto"></div>
-                  <div className="reciente-info">
-                    <span className="usuario">@{user.username}</span>
-                    <span className="nombre">{user.name}</span>
+              results.map((item) =>
+                searchType === "users" ? (
+                  <div key={item._id} className="reciente-item">
+                    <div className="reciente-foto"></div>
+                    <div className="reciente-info">
+                      <span className="usuario">@{item.username}</span>
+                      <span className="nombre">{item.name}</span>
+                    </div>
                   </div>
-                </div>
-              ))
+                ) : (
+                  <div key={item._id} className="post-item">
+                    <div className="post-info">
+                      <span className="post-titulo">{item.titulo}</span>
+                      <p className="post-contenido">{item.contenido}</p>
+                    </div>
+                  </div>
+                )
+              )
             ) : (
-              <p>No se encontraron usuarios</p>
+              <p>No se encontraron {searchType === "users" ? "usuarios" : "posts"}</p>
             )}
           </>
         )}

@@ -2,6 +2,29 @@ const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
 
+// ✅ Buscar posts por texto (para el buscador del frontend)
+router.get('/search', async (req, res) => {
+  try {
+    const { query } = req.query;
+    if (!query || query.trim() === "") {
+      return res.json([]); // no hay texto => sin resultados
+    }
+
+    // Buscar por título o contenido (case-insensitive)
+    const posts = await Post.find({
+      $or: [
+        { titulo: { $regex: query, $options: "i" } },
+        { contenido: { $regex: query, $options: "i" } }
+      ]
+    }).populate('user_id', 'username email');
+
+    res.json(posts);
+  } catch (err) {
+    console.error("Error al buscar posts:", err);
+    res.status(500).json({ message: 'Error al buscar posts', error: err.message });
+  }
+});
+
 // GET all posts
 router.get('/', async (req, res) => {
   try {
