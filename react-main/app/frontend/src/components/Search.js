@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./cssSearch.css";
+import './general.css';
+
 
 function Search({ setPage }) {
   const [query, setQuery] = useState("");
@@ -67,10 +69,8 @@ function Search({ setPage }) {
         {query.trim() === "" ? (
           <>
             <div className="recientes-top">
-              <h3>Recientes</h3>
-              <span className="ver-todo">Ver todo</span>
+              <h3>Realice la búsqueda</h3>
             </div>
-            {/* Aquí podrías mostrar recientes según tipo */}
           </>
         ) : (
           <>

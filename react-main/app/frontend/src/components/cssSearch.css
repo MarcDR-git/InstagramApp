@@ -225,25 +225,6 @@ body {
   height: 100vh;
 }
 
-.buscador-header,
-.buscador-modos,
-.perfil-footer {
-  flex-shrink: 0;
-  position: sticky;
-  z-index: 10;
-}
-
-.buscador-header {
-  top: 0;
-  background: white;
-  border-bottom: 1px solid #ddd;
-}
-
-.perfil-footer {
-  bottom: 0;
-  background: white;
-  border-top: 1px solid #ddd;
-}
 
 /* ==== TOGGLE DE BÚSQUEDA (Usuarios / Posts) ==== */
 
