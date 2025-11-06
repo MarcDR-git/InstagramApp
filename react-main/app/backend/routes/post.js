@@ -2,6 +2,29 @@ const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
 
+// ✅ Buscar posts por texto (para el buscador del frontend)
+router.get('/search', async (req, res) => {
+  try {
+    const { query } = req.query;
+    if (!query || query.trim() === "") {
+      return res.json([]); // no hay texto => sin resultados
+    }
+
+    // Buscar por título o contenido (case-insensitive)
+    const posts = await Post.find({
+      $or: [
+        { titulo: { $regex: query, $options: "i" } },
+        { contenido: { $regex: query, $options: "i" } }
+      ]
+    }).populate('user_id', 'username email');
+
+    res.json(posts);
+  } catch (err) {
+    console.error("Error al buscar posts:", err);
+    res.status(500).json({ message: 'Error al buscar posts', error: err.message });
+  }
+});
+
 // GET all posts
 router.get('/', async (req, res) => {
   try {
@@ -86,3 +109,50 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
+
+// Toggle like/unlike
+router.post('/:postId/like', async (req, res) => {
+  try {
+    const { user_id } = req.body;
+    if (!user_id) return res.status(400).json({ message: 'Falta user_id' });
+
+    const post = await Post.findById(req.params.postId);
+    if (!post) return res.status(404).json({ message: 'Post no encontrado' });
+
+    const userIndex = post.likes.indexOf(user_id);
+
+    if (userIndex === -1) {
+      post.likes.push(user_id); // añadir like
+    } else {
+      post.likes.splice(userIndex, 1); // quitar like
+    }
+
+    await post.save();
+    res.json({ 
+      message: userIndex === -1 ? 'Like añadido' : 'Like eliminado',
+      likesCount: post.likes.length
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Error al gestionar el like', error: err.message });
+  }
+});
+
+// Añadir comentario
+router.post('/:postId/comentarios', async (req, res) => {
+  try {
+    const { user_id, texto } = req.body;
+    if (!user_id || !texto) {
+      return res.status(400).json({ message: 'Faltan campos obligatorios (user_id, texto)' });
+    }
+
+    const post = await Post.findById(req.params.postId);
+    if (!post) return res.status(404).json({ message: 'Post no encontrado' });
+
+    post.comentarios.push({ user_id, texto });
+    await post.save();
+
+    res.status(201).json({ message: 'Comentario añadido', comentarios: post.comentarios });
+  } catch (err) {
+    res.status(500).json({ message: 'Error al añadir comentario', error: err.message });
+  }
+});

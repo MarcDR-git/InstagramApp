@@ -209,3 +209,73 @@ body {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* === Scroll solo en resultados === */
+.resultados-section {
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(100vh - 160px); /* ajusta según el alto de header+footer */
+  padding-bottom: 10px;
+}
+
+/* Evita que el header y footer se muevan */
+.buscador-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.buscador-header,
+.buscador-modos,
+.perfil-footer {
+  flex-shrink: 0;
+  position: sticky;
+  z-index: 10;
+}
+
+.buscador-header {
+  top: 0;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+.perfil-footer {
+  bottom: 0;
+  background: white;
+  border-top: 1px solid #ddd;
+}
+
+/* ==== TOGGLE DE BÚSQUEDA (Usuarios / Posts) ==== */
+
+.toggle-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.toggle-btn {
+  flex: 1;
+  max-width: 140px;
+  padding: 10px 0;
+  border: 2px solid #ccc;
+  border-radius: 25px;
+  background-color: #f7f7f7;
+  color: #555;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+}
+
+.toggle-btn:hover {
+  background-color: #eaeaea;
+}
+
+.toggle-btn.activo {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.4);
+}
