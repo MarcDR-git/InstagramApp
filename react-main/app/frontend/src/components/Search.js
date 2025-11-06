@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./cssSearch.css";
-import './general.css';
+import "./general.css";
 
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
-function Search({ setPage }) {
+function Search() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
-  const [searchType, setSearchType] = useState("users"); // 👈 "users" o "posts"
+  const [searchType, setSearchType] = useState("users"); // "users" o "posts"
+  const navigate = useNavigate();
 
-  // Lógica de búsqueda
+  // 🔎 Lógica de búsqueda
   useEffect(() => {
     if (query.trim() === "") {
       setResults([]);
@@ -19,12 +22,14 @@ function Search({ setPage }) {
       try {
         const endpoint =
           searchType === "users"
-            ? `http://localhost:5000/api/users/search?query=${query}`
-            : `http://localhost:5000/api/posts/search?query=${query}`;
+            ? `${API_URL}/api/users/search?query=${query}`
+            : `${API_URL}/api/posts/search?query=${query}`;
 
         const response = await fetch(endpoint);
+        if (!response.ok) throw new Error("Error en la búsqueda");
+
         const data = await response.json();
-        setResults(data);
+        setResults(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Error al buscar:", error);
       }
@@ -38,7 +43,7 @@ function Search({ setPage }) {
     <div className="buscador-container">
       {/* HEADER */}
       <header className="buscador-header">
-        <div className="back-icon" onClick={() => setPage("home")}>←</div>
+        <div className="back-icon" onClick={() => navigate("/")}>←</div>
         <input
           type="text"
           placeholder={`Buscar ${searchType === "users" ? "usuarios" : "posts"}`}
@@ -67,11 +72,9 @@ function Search({ setPage }) {
       {/* RESULTADOS */}
       <section className="recientes-section">
         {query.trim() === "" ? (
-          <>
-            <div className="recientes-top">
-              <h3>Realice la búsqueda</h3>
-            </div>
-          </>
+          <div className="recientes-top">
+            <h3>Realice la búsqueda</h3>
+          </div>
         ) : (
           <>
             <h3>Resultados ({searchType === "users" ? "Usuarios" : "Posts"})</h3>
@@ -101,13 +104,13 @@ function Search({ setPage }) {
         )}
       </section>
 
-      {/* FOOTER */}
+      {/* FOOTER con navegación segura */}
       <footer className="perfil-footer">
-        <div className="footer-icon" onClick={() => setPage("home")}>🏠</div>
-        <div className="footer-icon activa" onClick={() => setPage("search")}>🔍</div>
-        <div className="footer-icon" onClick={() => setPage("post")}>➕</div>
-        <div className="footer-icon" onClick={() => setPage("reels")}>🎞️</div>
-        <div className="footer-icon" onClick={() => setPage("perfil")}>👤</div>
+        <Link to="/" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
       </footer>
     </div>
   );

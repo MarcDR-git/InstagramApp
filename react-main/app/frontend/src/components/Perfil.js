@@ -1,46 +1,47 @@
-import React, { useState, useEffect, setPage } from "react";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./cssPerfil.css";
-import './general.css';
-
+import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const Perfil = () => {
   const [posts, setPosts] = useState([]);
   const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    // 🔹 Recuperar el usuario logueado
     const storedUser = JSON.parse(localStorage.getItem("user"));
+
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
-      window.location.href = "/login";
+      navigate("/login");
       return;
     }
+
     setUser(storedUser);
 
-    // 🔹 Cargar sus publicaciones desde la API
     const fetchPosts = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/posts/user/${storedUser.id}`);        const data = await res.json();
-        setPosts(data);
+        const res = await fetch(`${API_URL}/api/posts/user/${storedUser.id}`);
+        if (!res.ok) throw new Error("Error al obtener publicaciones");
+        const data = await res.json();
+        setPosts(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Error al cargar publicaciones:", error);
       }
     };
 
     fetchPosts();
-  }, []);
+  }, [navigate]);
 
-  if (!user) return <p>Cargando usuario...</p>;
+  if (!user) return <p className="sin-posts">Cargando usuario...</p>;
 
   return (
     <div className="perfil-container">
       {/* HEADER */}
       <header className="perfil-header">
         <div className="app-navbar">
-          <div className="home-button"><span>HOME</span></div>
-          <div className="settings-icon">⚙️</div>
         </div>
 
         <div className="header-top">
@@ -102,35 +103,39 @@ const Perfil = () => {
         <div className="tab-indicator"></div>
       </nav>
 
-      {/* GRILLA DE POSTS */}
+      {/* GRILLA */}
       <section className="perfil-grid">
-  {posts.length > 0 ? (
-    posts.map((post, index) => (
-      <div
-        key={post._id}
-        className="post-item"
-        style={{ "--delay": `${0.1 * (index + 1)}s` }}
-      >
-        <img
-          src={post.url_imagen ? `${API_URL}${post.url_imagen}` : "https://via.placeholder.com/300"}
-          alt={post.titulo}
-          className="post-img"
-        />
-      </div>
-    ))
-  ) : (
-    <p className="sin-posts">No hay publicaciones aún</p>
-  )}
-</section>
+        {posts.length > 0 ? (
+          posts.map((post, index) => (
+            <div
+              key={post._id || index}
+              className="post-item"
+              style={{ "--delay": `${0.1 * (index + 1)}s` }}
+            >
+              <img
+                src={
+                  post.url_imagen
+                    ? `${API_URL}${post.url_imagen}`
+                    : "https://via.placeholder.com/300"
+                }
+                alt={post.titulo || "post"}
+                className="post-img"
+              />
+            </div>
+          ))
+        ) : (
+          <p className="sin-posts">No hay publicaciones aún</p>
+        )}
+      </section>
 
       {/* FOOTER */}
       <footer className="perfil-footer">
-  <div className="footer-icon" onClick={() => setPage("home")}>🏠</div>
-  <div className="footer-icon" onClick={() => setPage("search")}>🔍</div> {/* ✅ corregido */}
-  <div className="footer-icon center" onClick={() => setPage("post")}>➕</div>
-  <div className="footer-icon" onClick={() => setPage("reels")}>🎞️</div>
-  <div className="footer-icon" onClick={() => setPage("perfil")}>👤</div>
-</footer>
+        <Link to="/" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
+      </footer>
     </div>
   );
 };

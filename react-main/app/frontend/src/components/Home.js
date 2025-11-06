@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import "./cssHome.css";
-import './general.css';
-
+import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
@@ -10,6 +10,8 @@ const Home = () => {
   const [user, setUser] = useState(null);
   const [likes, setLikes] = useState({});
   const heartsRef = useRef({});
+  const navigate = useNavigate();
+
 
   // 🔹 Cargar usuario y posts
   useEffect(() => {
@@ -158,14 +160,14 @@ const Home = () => {
         )}
       </div>
 
-      {/* FOOTER */}
-      <div className="perfil-footer">
-        <div className="footer-icon">🏠</div>
-        <div className="footer-icon">🔍</div>
-        <div className="footer-icon center">➕</div>
-        <div className="footer-icon">❤</div>
-        <div className="footer-icon">👤</div>
-      </div>
+     {/* FOOTER */}
+     <footer className="perfil-footer">
+        <div className="footer-icon activa" onClick={() => navigate("/")}>🏠</div>
+        <div className="footer-icon" onClick={() => navigate("/search")}>🔍</div>
+        <div className="footer-icon center" onClick={() => navigate("/post")}>➕</div>
+        <div className="footer-icon" onClick={() => navigate("/reels")}>🎞️</div>
+        <div className="footer-icon" onClick={() => navigate("/perfil")}>👤</div>
+      </footer>
     </div>
   );
 };

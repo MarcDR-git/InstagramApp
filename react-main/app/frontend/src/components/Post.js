@@ -1,6 +1,9 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./cssPost.css";
-import './general.css';
+import "./general.css";
+
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 function Post() {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -16,25 +19,32 @@ function Post() {
     "https://picsum.photos/id/1045/400/400",
   ]);
 
+  const navigate = useNavigate();
+
+  // Selección de imagen
   const handleSelect = (img) => {
     setSelectedImage(img);
     alert(`Has seleccionado esta foto:\n${img}`);
   };
 
+  // Subir nuevas imágenes (local preview)
   const handleUpload = (e) => {
     const files = Array.from(e.target.files);
-    const newImages = files
-      .map((file) => URL.createObjectURL(file))
-      .slice(0, 9 - images.length);
+    const newImages = files.map((file) => URL.createObjectURL(file));
     if (newImages.length === 0) return;
-    setImages((prev) => [...prev, ...newImages]);
+    setImages((prev) => [...prev, ...newImages].slice(0, 9));
   };
 
   return (
     <div className="post-container neon-card">
-      <h2 className="post-title">Nueva Publicación</h2>
+      {/* HEADER */}
+      <header className="post-header">
+        <div className="back-icon" onClick={() => navigate("/")}>←</div>
+        <h2 className="post-title">Nueva Publicación</h2>
+        <div className="settings-icon">⚙️</div>
+      </header>
 
-      {/* Botón para subir nuevas fotos */}
+      {/* Subir foto */}
       <div className="upload-section">
         <label htmlFor="upload-photo" className="btn-neon">
           Subir foto
@@ -49,7 +59,7 @@ function Post() {
         />
       </div>
 
-      {/* Vista de selección o galería */}
+      {/* Galería o vista previa */}
       {!selectedImage ? (
         <div className="grid-gallery">
           {images.map((img, index) => (
@@ -75,6 +85,15 @@ function Post() {
           </button>
         </div>
       )}
+
+      {/* FOOTER */}
+      <footer className="perfil-footer">
+        <div className="footer-icon" onClick={() => navigate("/")}>🏠</div>
+        <div className="footer-icon" onClick={() => navigate("/search")}>🔍</div>
+        <div className="footer-icon center activa" onClick={() => navigate("/post")}>➕</div>
+        <div className="footer-icon" onClick={() => navigate("/reels")}>🎞️</div>
+        <div className="footer-icon" onClick={() => navigate("/perfil")}>👤</div>
+      </footer>
     </div>
   );
 }
