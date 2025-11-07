@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import "./cssPost.css";
-import './general.css';
+import "./general.css";
 
 function Post() {
+  const [titulo, setTitulo] = useState("");
+  const [contenido, setContenido] = useState("");
+  const [ubicacion, setUbicacion] = useState("");
+  const [hashtags, setHashtags] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [images, setImages] = useState([
     "/rback.jpg",
@@ -16,63 +20,184 @@ function Post() {
     "https://picsum.photos/id/1045/400/400",
   ]);
 
+  const [mensaje, setMensaje] = useState(null);
+  const [ultimoPost, setUltimoPost] = useState(null);
+
   const handleSelect = (img) => {
     setSelectedImage(img);
-    alert(`Has seleccionado esta foto:\n${img}`);
   };
 
   const handleUpload = (e) => {
     const files = Array.from(e.target.files);
-    const newImages = files
-      .map((file) => URL.createObjectURL(file))
-      .slice(0, 9 - images.length);
+    const newImages = files.map((file) => URL.createObjectURL(file));
     if (newImages.length === 0) return;
     setImages((prev) => [...prev, ...newImages]);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMensaje(null);
+
+    if (!titulo || !contenido) {
+      setMensaje("⚠️ Debes llenar título y contenido.");
+      return;
+    }
+
+    try {
+      const user_id = "672b4c1f6f7b9f8a8870b123"; // ← reemplazar luego dinámicamente
+
+      const body = {
+        titulo,
+        contenido,
+        user_id,
+        url_imagen: selectedImage || null,
+        ubicacion: ubicacion.trim() || null,
+        hashtags: hashtags
+          .split(/[ ,]+/)
+          .map((tag) => tag.startsWith("#") ? tag : `#${tag}`)
+          .filter((tag) => tag.length > 1),
+      };
+
+      const resp = await fetch("https://localhost:5000/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!resp.ok) throw new Error(`Error HTTP ${resp.status}`);
+      const data = await resp.json();
+      setMensaje("✅ Post publicado correctamente.");
+      setUltimoPost(data);
+
+      // Reiniciar formulario
+      setTitulo("");
+      setContenido("");
+      setUbicacion("");
+      setHashtags("");
+      setSelectedImage(null);
+    } catch (err) {
+      console.error(err);
+      setMensaje("❌ Error al publicar el post.");
+    }
   };
 
   return (
     <div className="post-container neon-card">
       <h2 className="post-title">Nueva Publicación</h2>
 
-      {/* Botón para subir nuevas fotos */}
-      <div className="upload-section">
-        <label htmlFor="upload-photo" className="btn-neon">
-          Subir foto
-        </label>
+      <form onSubmit={handleSubmit} className="post-form">
         <input
-          id="upload-photo"
-          type="file"
-          accept="image/*"
-          multiple
-          style={{ display: "none" }}
-          onChange={handleUpload}
+          type="text"
+          placeholder="Título"
+          value={titulo}
+          onChange={(e) => setTitulo(e.target.value)}
+          className="input-neon"
         />
-      </div>
+        <textarea
+          placeholder="Escribe algo..."
+          value={contenido}
+          onChange={(e) => setContenido(e.target.value)}
+          className="textarea-neon"
+        />
 
-      {/* Vista de selección o galería */}
-      {!selectedImage ? (
-        <div className="grid-gallery">
-          {images.map((img, index) => (
-            <div
-              key={index}
-              className="photo-box neon-border"
-              onClick={() => handleSelect(img)}
-            >
-              <img src={img} alt={`post-${index}`} />
-              <div className="overlay">
-                <span className="plus-symbol">+</span>
-              </div>
-            </div>
-          ))}
+        <input
+          type="text"
+          placeholder="Ubicación (ej. Madrid, España)"
+          value={ubicacion}
+          onChange={(e) => setUbicacion(e.target.value)}
+          className="input-neon"
+        />
+
+        <input
+          type="text"
+          placeholder="Hashtags (ej. #viaje #fotografía)"
+          value={hashtags}
+          onChange={(e) => setHashtags(e.target.value)}
+          className="input-neon"
+        />
+
+        <div className="upload-section">
+          <label htmlFor="upload-photo" className="btn-neon">
+            Subir foto
+          </label>
+          <input
+            id="upload-photo"
+            type="file"
+            accept="image/*"
+            multiple
+            style={{ display: "none" }}
+            onChange={handleUpload}
+          />
         </div>
-      ) : (
-        <div className="selected-preview">
-          <div className="selected-image neon-border">
-            <img src={selectedImage} alt="selected" />
+
+        {!selectedImage ? (
+          <div className="grid-gallery">
+            {images.map((img, index) => (
+              <div
+                key={index}
+                className="photo-box neon-border"
+                onClick={() => handleSelect(img)}
+              >
+                <img src={img} alt={`post-${index}`} />
+                <div className="overlay">
+                  <span className="plus-symbol">+</span>
+                </div>
+              </div>
+            ))}
           </div>
-          <button className="btn-neon" onClick={() => setSelectedImage(null)}>
-            Elegir otra foto
-          </button>
+        ) : (
+          <div className="selected-preview">
+            <div className="selected-image neon-border">
+              <img src={selectedImage} alt="selected" />
+            </div>
+            <button
+              type="button"
+              className="btn-neon"
+              onClick={() => setSelectedImage(null)}
+            >
+              Elegir otra foto
+            </button>
+          </div>
+        )}
+
+        <button type="submit" className="btn-neon" style={{ marginTop: "1rem" }}>
+          Publicar
+        </button>
+
+        {mensaje && <p className="status-msg">{mensaje}</p>}
+      </form>
+
+      {ultimoPost && (
+        <div className="preview neon-border" style={{ marginTop: "2rem", padding: "1rem" }}>
+          <h3>{ultimoPost.titulo}</h3>
+          <p>{ultimoPost.contenido}</p>
+          {ultimoPost.url_imagen && (
+            <img
+              src={ultimoPost.url_imagen}
+              alt="imagen"
+              style={{ width: "100%", borderRadius: "10px", marginTop: "10px" }}
+            />
+          )}
+          {ultimoPost.ubicacion && (
+            <p>
+              📍{" "}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  ultimoPost.ubicacion
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="location-link"
+              >
+                {ultimoPost.ubicacion}
+              </a>
+            </p>
+          )}
+          {ultimoPost.hashtags && ultimoPost.hashtags.length > 0 && (
+            <p style={{ marginTop: "8px", color: "#00ffff" }}>
+              {ultimoPost.hashtags.join(" ")}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -80,3 +205,4 @@ function Post() {
 }
 
 export default Post;
+
