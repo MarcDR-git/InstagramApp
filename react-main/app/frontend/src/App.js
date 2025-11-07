@@ -8,7 +8,7 @@ import Perfil from "./components/Perfil";
 import Search from "./components/Search";
 
 function App() {
-  const [page, setPage] = useState("search");
+  const [page, setPage] = useState("post");
 
   return (
     <div>

@@ -1,22 +1,35 @@
-const fs = require('fs');
-const https = require('https');
-const express = require('express');
+/**
+ * Servidor HTTPS principal para backend
+ * Carga el servidor Express definido en index.js
+ */
 
-const app = express();
-app.use(express.json());
+const fs = require("fs");
+const https = require("https");
+const path = require("path");
 
-const key  = fs.readFileSync('../tls/server.key');
-const cert = fs.readFileSync('../tls/server.crt');
-const ca   = fs.readFileSync('../tls/ca.crt');
+// ✅ Importamos tu app Express desde index.js (sin romper nada)
+const app = require("./index");
 
-app.get('/public/ping', (req, res) => res.json({ ok: true, t: Date.now() }));
+// ✅ Cargar certificados TLS desde ruta absoluta dentro del contenedor Docker
+const tlsPath = "/home/appuser/app/tls";
+const key = fs.readFileSync(path.join(tlsPath, "server.key"));
+const cert = fs.readFileSync(path.join(tlsPath, "server.crt"));
+const ca = fs.readFileSync(path.join(tlsPath, "ca.crt"));
 
-const server = https.createServer({
-  key, cert, ca,
-  requestCert: false,        // ← posa-ho a true per mTLS
-  rejectUnauthorized: false  // ← en prod, true + validació estricta
-}, app);
+// ✅ Crear servidor HTTPS
+const PORT = process.env.PORT || 5000;
+const server = https.createServer(
+  {
+    key,
+    cert,
+    ca,
+    requestCert: false,
+    rejectUnauthorized: false, // en producción → true
+  },
+  app
+);
 
-server.listen(5000, () => {
-  console.log('HTTPS a https://api.localhost:5000');
+// ✅ Iniciar HTTPS
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`🔒 Servidor HTTPS en https://localhost:${PORT}`);
 });
