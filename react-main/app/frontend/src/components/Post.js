@@ -5,6 +5,8 @@ import "./general.css";
 function Post() {
   const [titulo, setTitulo] = useState("");
   const [contenido, setContenido] = useState("");
+  const [ubicacion, setUbicacion] = useState("");
+  const [hashtags, setHashtags] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [images, setImages] = useState([
     "/rback.jpg",
@@ -19,6 +21,7 @@ function Post() {
   ]);
 
   const [mensaje, setMensaje] = useState(null);
+  const [ultimoPost, setUltimoPost] = useState(null);
 
   const handleSelect = (img) => {
     setSelectedImage(img);
@@ -31,7 +34,6 @@ function Post() {
     setImages((prev) => [...prev, ...newImages]);
   };
 
-  // ✅ Enviar post al backend
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMensaje(null);
@@ -42,14 +44,18 @@ function Post() {
     }
 
     try {
-      // Aquí deberías usar el ID real del usuario logueado:
-      const user_id = "672b4c1f6f7b9f8a8870b123"; // <-- reemplazar luego dinámicamente
+      const user_id = "672b4c1f6f7b9f8a8870b123"; // ← reemplazar luego dinámicamente
 
       const body = {
         titulo,
         contenido,
         user_id,
         url_imagen: selectedImage || null,
+        ubicacion: ubicacion.trim() || null,
+        hashtags: hashtags
+          .split(/[ ,]+/)
+          .map((tag) => tag.startsWith("#") ? tag : `#${tag}`)
+          .filter((tag) => tag.length > 1),
       };
 
       const resp = await fetch("https://localhost:5000/api/posts", {
@@ -61,11 +67,13 @@ function Post() {
       if (!resp.ok) throw new Error(`Error HTTP ${resp.status}`);
       const data = await resp.json();
       setMensaje("✅ Post publicado correctamente.");
-      console.log("Nuevo post:", data);
+      setUltimoPost(data);
 
       // Reiniciar formulario
       setTitulo("");
       setContenido("");
+      setUbicacion("");
+      setHashtags("");
       setSelectedImage(null);
     } catch (err) {
       console.error(err);
@@ -92,7 +100,22 @@ function Post() {
           className="textarea-neon"
         />
 
-        {/* Subir o elegir imagen */}
+        <input
+          type="text"
+          placeholder="Ubicación (ej. Madrid, España)"
+          value={ubicacion}
+          onChange={(e) => setUbicacion(e.target.value)}
+          className="input-neon"
+        />
+
+        <input
+          type="text"
+          placeholder="Hashtags (ej. #viaje #fotografía)"
+          value={hashtags}
+          onChange={(e) => setHashtags(e.target.value)}
+          className="input-neon"
+        />
+
         <div className="upload-section">
           <label htmlFor="upload-photo" className="btn-neon">
             Subir foto
@@ -143,8 +166,43 @@ function Post() {
 
         {mensaje && <p className="status-msg">{mensaje}</p>}
       </form>
+
+      {ultimoPost && (
+        <div className="preview neon-border" style={{ marginTop: "2rem", padding: "1rem" }}>
+          <h3>{ultimoPost.titulo}</h3>
+          <p>{ultimoPost.contenido}</p>
+          {ultimoPost.url_imagen && (
+            <img
+              src={ultimoPost.url_imagen}
+              alt="imagen"
+              style={{ width: "100%", borderRadius: "10px", marginTop: "10px" }}
+            />
+          )}
+          {ultimoPost.ubicacion && (
+            <p>
+              📍{" "}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  ultimoPost.ubicacion
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="location-link"
+              >
+                {ultimoPost.ubicacion}
+              </a>
+            </p>
+          )}
+          {ultimoPost.hashtags && ultimoPost.hashtags.length > 0 && (
+            <p style={{ marginTop: "8px", color: "#00ffff" }}>
+              {ultimoPost.hashtags.join(" ")}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 export default Post;
+
