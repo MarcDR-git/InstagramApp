@@ -2,15 +2,15 @@ const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
 
-// ✅ Buscar posts por texto (para el buscador del frontend)
+// Buscar posts por texto
 router.get('/search', async (req, res) => {
   try {
     const { query } = req.query;
     if (!query || query.trim() === "") {
-      return res.json([]); // no hay texto => sin resultados
+      return res.json([]);
     }
 
-    // Buscar por título o contenido (case-insensitive)
+    // Buscar por título o contenido
     const posts = await Post.find({
       $or: [
         { titulo: { $regex: query, $options: "i" } },
@@ -58,7 +58,7 @@ router.get('/user/:userId', async (req, res) => {
 
 // Create post
 router.post('/', async (req, res) => {
-  const { titulo, contenido, user_id, url_imagen } = req.body;
+  const { titulo, contenido, user_id, url_imagen, hashtags, ubicacion } = req.body;
 
   if (!titulo || !contenido || !user_id) {
     return res.status(400).json({ message: 'Faltan campos obligatorios' });
@@ -68,7 +68,9 @@ router.post('/', async (req, res) => {
     titulo,
     contenido,
     user_id,
-    url_imagen: url_imagen || null
+    url_imagen: url_imagen || null,
+    hashtags: Array.isArray(hashtags) ? hashtags : [], // aseguramos array
+    ubicacion: ubicacion || null
   });
 
   try {
@@ -110,7 +112,7 @@ router.delete('/:id', async (req, res) => {
 
 module.exports = router;
 
-// Toggle like/unlike
+//Like/unlike
 router.post('/:postId/like', async (req, res) => {
   try {
     const { user_id } = req.body;

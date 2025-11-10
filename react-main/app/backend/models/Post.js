@@ -12,8 +12,10 @@ const PostSchema = new mongoose.Schema({
   url_imagen: { type: String },
   user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   fecha_creacion: { type: Date, default: Date.now },
-  likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], // N:M
-  comentarios: [ComentarioSchema] // array embebido
+  likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  comentarios: [ComentarioSchema],
+  hashtags: [{ type: String }], // nuevo
+  ubicacion: { type: String }   // nueva
 });
 
 module.exports = mongoose.model('Post', PostSchema);

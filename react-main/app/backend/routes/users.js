@@ -5,35 +5,7 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
 
-// ✅ Obtener perfil de un usuario (para el Perfil.js)
-router.get("/:id", async (req, res) => {
-  const { id } = req.params;
 
-  try {
-    // buscamos usuario y poblamos seguidores y seguidos
-    const user = await User.findById(id)
-      .populate("followers", "username email")
-      .populate("following", "username email");
-
-    if (!user) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
-
-    // devolvemos datos limpios para el frontend
-    res.json({
-      id: user._id,
-      username: user.username,
-      email: user.email,
-      followersCount: user.followers.length,
-      followingCount: user.following.length,
-      followers: user.followers,
-      following: user.following
-    });
-  } catch (err) {
-    console.error("Error al obtener usuario:", err);
-    res.status(500).json({ message: "Error al obtener usuario" });
-  }
-});
 // 📍 Registro
 router.post("/", async (req, res) => {
   const { username, email, password } = req.body;
@@ -214,7 +186,35 @@ router.post("/:id/follow", async (req, res) => {
   }
 });
 
+// ✅ Obtener perfil de un usuario (para el Perfil.js)
+router.get("/:id", async (req, res) => {
+  const { id } = req.params;
 
+  try {
+    // buscamos usuario y poblamos seguidores y seguidos
+    const user = await User.findById(id)
+      .populate("followers", "username email")
+      .populate("following", "username email");
+
+    if (!user) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+
+    // devolvemos datos limpios para el frontend
+    res.json({
+      id: user._id,
+      username: user.username,
+      email: user.email,
+      followersCount: user.followers.length,
+      followingCount: user.following.length,
+      followers: user.followers,
+      following: user.following
+    });
+  } catch (err) {
+    console.error("Error al obtener usuario:", err);
+    res.status(500).json({ message: "Error al obtener usuario" });
+  }
+});
 
 
 module.exports = router;

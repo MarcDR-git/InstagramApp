@@ -8,7 +8,6 @@ const userSchema = new mongoose.Schema({
   salt: { type: String, required: true },
   data_registre: { type: Date, default: Date.now },
 
-  // 👇 Nuevos campos
   followers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   following: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 });
