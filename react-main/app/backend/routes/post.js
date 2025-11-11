@@ -47,6 +47,22 @@ router.get("/searchByHashtag", async (req, res) => {
   }
 });
 
+// GET posts donde el usuario está etiquetado
+router.get("/tagged/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const posts = await Post.find({ etiquetas: userId })
+      .populate('user_id', 'username email')
+      .sort({ fecha_creacion: -1 });
+
+    res.json(posts);
+  } catch (err) {
+    res.status(500).json({ message: 'Error al obtener posts etiquetados', error: err.message });
+  }
+});
+
+
 
 // GET all posts
 router.get('/', async (req, res) => {
@@ -79,9 +95,10 @@ router.get('/user/:userId', async (req, res) => {
   }
 });
 
+
 // Create post
 router.post('/', async (req, res) => {
-  const { titulo, contenido, user_id, url_imagen, hashtags, ubicacion } = req.body;
+  const { titulo, contenido, user_id, imagenes, hashtags, ubicacion, etiquetas } = req.body;
 
   if (!titulo || !contenido || !user_id) {
     return res.status(400).json({ message: 'Faltan campos obligatorios' });
@@ -91,9 +108,10 @@ router.post('/', async (req, res) => {
     titulo,
     contenido,
     user_id,
-    url_imagen: url_imagen || null,
-    hashtags: Array.isArray(hashtags) ? hashtags : [], // aseguramos array
-    ubicacion: ubicacion || null
+    imagenes: Array.isArray(imagenes) ? imagenes : [], // aseguramos array
+    hashtags: Array.isArray(hashtags) ? hashtags : [],
+    ubicacion: ubicacion || null,
+    etiquetas: Array.isArray(etiquetas) ? etiquetas : [] // aseguramos array
   });
 
   try {
@@ -107,7 +125,16 @@ router.post('/', async (req, res) => {
 // Update post
 router.put('/:id', async (req, res) => {
   try {
-    const updateData = { ...req.body };
+    const { titulo, contenido, imagenes, hashtags, ubicacion, etiquetas } = req.body;
+
+    const updateData = {
+      ...(titulo && { titulo }),
+      ...(contenido && { contenido }),
+      ...(Array.isArray(imagenes) ? { imagenes } : {}),
+      ...(Array.isArray(hashtags) ? { hashtags } : {}),
+      ...(ubicacion && { ubicacion }),
+      ...(Array.isArray(etiquetas) ? { etiquetas } : {})
+    };
 
     const updatedPost = await Post.findByIdAndUpdate(
       req.params.id,
@@ -121,6 +148,7 @@ router.put('/:id', async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 });
+
 
 // DELETE
 router.delete('/:id', async (req, res) => {

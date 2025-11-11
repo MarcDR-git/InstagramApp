@@ -1,5 +1,5 @@
-import React, { useState, useEffect, setPage } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 import "./cssPerfil.css";
 import "./general.css";
@@ -11,9 +11,9 @@ const Perfil = () => {
   const [user, setUser] = useState(null);
   const [followersCount, setFollowersCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
+  const [activeTab, setActiveTab] = useState("publicaciones"); // "publicaciones" o "etiquetas"
 
   useEffect(() => {
-    // 🔹 Recuperar usuario logueado
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
@@ -22,45 +22,43 @@ const Perfil = () => {
     }
     setUser(storedUser);
 
-    // 🔹 Cargar publicaciones
-    const fetchPosts = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/posts/user/${storedUser.id}`);
-        const data = await res.json();
-        setPosts(data);
-      } catch (error) {
-        console.error("Error al cargar publicaciones:", error);
-      }
-    };
-
-    // 🔹 Cargar seguidores
-    const fetchFollowers = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/users/${storedUser.id}`);
-        const data = await res.json();
-        if (data && data.followers) {
-          setFollowersCount(data.followers.length);
-        }
-      } catch (error) {
-        console.error("Error al cargar seguidores:", error);
-      }
-    };
-
-    // 🔹 Cargar seguidos
-    const fetchFollowing = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/users/${storedUser.id}/following`);
-        const data = await res.json();
-        setFollowingCount(data.length);
-      } catch (error) {
-        console.error("Error al cargar seguidos:", error);
-      }
-    };
-
-    fetchPosts();
-    fetchFollowers();
-    fetchFollowing();
+    fetchUserData(storedUser.id);
+    fetchPosts(storedUser.id, "publicaciones");
   }, []);
+
+  const fetchUserData = async (userId) => {
+    try {
+      const res = await fetch(`${API_URL}/api/users/${userId}`);
+      const data = await res.json();
+      if (data && data.followers) {
+        setFollowersCount(data.followers.length);
+        setFollowingCount(data.followingCount || 0);
+      }
+    } catch (error) {
+      console.error("Error al cargar datos del usuario:", error);
+    }
+  };
+
+  const fetchPosts = async (userId, tab) => {
+    try {
+      let url = "";
+      if (tab === "publicaciones") {
+        url = `${API_URL}/api/posts/user/${userId}`;
+      } else if (tab === "etiquetas") {
+        url = `${API_URL}/api/posts/tagged/${userId}`;
+      }
+      const res = await fetch(url);
+      const data = await res.json();
+      setPosts(data);
+    } catch (error) {
+      console.error("Error al cargar posts:", error);
+    }
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (user) fetchPosts(user.id, tab);
+  };
 
   if (!user) return <p>Cargando usuario...</p>;
 
@@ -128,9 +126,18 @@ const Perfil = () => {
 
       {/* TABS */}
       <nav className="perfil-tabs">
-        <button className="tab activa">Publicaciones</button>
-        <button className="tab">Guardados</button>
-        <button className="tab">Etiquetas</button>
+        <button
+          className={`tab ${activeTab === "publicaciones" ? "activa" : ""}`}
+          onClick={() => handleTabChange("publicaciones")}
+        >
+          Publicaciones
+        </button>
+        <button
+          className={`tab ${activeTab === "etiquetas" ? "activa" : ""}`}
+          onClick={() => handleTabChange("etiquetas")}
+        >
+          Etiquetas
+        </button>
         <div className="tab-indicator"></div>
       </nav>
 
@@ -145,8 +152,8 @@ const Perfil = () => {
             >
               <img
                 src={
-                  post.url_imagen
-                    ? `${API_URL}${post.url_imagen}`
+                  post.imagenes && post.imagenes.length > 0
+                    ? post.imagenes[0]
                     : "https://via.placeholder.com/300"
                 }
                 alt={post.titulo}
@@ -155,7 +162,11 @@ const Perfil = () => {
             </div>
           ))
         ) : (
-          <p className="sin-posts">No hay publicaciones aún</p>
+          <p className="sin-posts">
+            {activeTab === "publicaciones"
+              ? "No hay publicaciones aún"
+              : "No estás etiquetado en ningún post"}
+          </p>
         )}
       </section>
 
