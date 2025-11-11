@@ -203,3 +203,13 @@ body, html {
   justify-content: center;
   box-shadow: 0 0 10px rgba(187,134,252,0.5);
 }
+
+.post-hashtags {
+  margin: 0.5rem 0;
+}
+
+.post-hashtags .hashtag {
+  margin-right: 0.5rem;
+  color: #007bff;
+  cursor: pointer;
+}

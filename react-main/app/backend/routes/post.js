@@ -25,6 +25,29 @@ router.get('/search', async (req, res) => {
   }
 });
 
+// 🔹 Buscar posts por hashtag específico
+router.get("/searchByHashtag", async (req, res) => {
+  try {
+    const { hashtag } = req.query;
+
+    if (!hashtag || hashtag.trim() === "") {
+      return res.status(400).json({ message: "Debe proporcionar un hashtag válido." });
+    }
+
+    const cleanHashtag = hashtag.replace("#", "").trim();
+
+    const posts = await Post.find({
+      hashtags: { $regex: cleanHashtag, $options: "i" },
+    }).sort({ fecha_creacion: -1 });
+
+    res.json(posts);
+  } catch (error) {
+    console.error("Error al buscar por hashtag:", error);
+    res.status(500).json({ message: "Error interno del servidor." });
+  }
+});
+
+
 // GET all posts
 router.get('/', async (req, res) => {
   try {

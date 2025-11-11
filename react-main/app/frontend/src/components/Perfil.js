@@ -1,4 +1,6 @@
 import React, { useState, useEffect, setPage } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import "./cssPerfil.css";
 import "./general.css";
 
@@ -159,11 +161,11 @@ const Perfil = () => {
 
       {/* FOOTER */}
       <footer className="perfil-footer">
-        <div className="footer-icon" onClick={() => setPage("home")}>🏠</div>
-        <div className="footer-icon" onClick={() => setPage("search")}>🔍</div>
-        <div className="footer-icon center" onClick={() => setPage("post")}>➕</div>
-        <div className="footer-icon" onClick={() => setPage("reels")}>🎞️</div>
-        <div className="footer-icon" onClick={() => setPage("perfil")}>👤</div>
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
       </footer>
     </div>
   );

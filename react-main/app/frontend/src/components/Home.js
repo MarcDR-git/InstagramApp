@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import "./cssHome.css";
 import './general.css';
 
@@ -138,6 +140,15 @@ const Home = () => {
               </div>
 
               <div className="post-description">{post.contenido}</div>
+              {post.hashtags && post.hashtags.length > 0 && (
+    <div className="post-hashtags">
+      {post.hashtags.map((tag, i) => (
+        <span key={i} className="hashtag">
+          #{tag}
+        </span>
+      ))}
+    </div>
+  )}
               <div className="post-footer">
                 <button
                   className={`like-button ${
@@ -159,13 +170,13 @@ const Home = () => {
       </div>
 
       {/* FOOTER */}
-      <div className="perfil-footer">
-        <div className="footer-icon">🏠</div>
-        <div className="footer-icon">🔍</div>
-        <div className="footer-icon center">➕</div>
-        <div className="footer-icon">❤</div>
-        <div className="footer-icon">👤</div>
-      </div>
+      <footer className="perfil-footer">
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
+      </footer>
     </div>
   );
 };

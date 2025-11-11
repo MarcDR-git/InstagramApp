@@ -1,26 +1,29 @@
 import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import "./cssSearch.css";
 import "./general.css";
 
 function Search({ setPage }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
-  const [searchType, setSearchType] = useState("users"); // "users" | "posts" | "following"
+  const [searchType, setSearchType] = useState("users"); // "users" | "posts" | "hashtags" | "following"
+
+  const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
   // Obtener usuario actual desde localStorage
   const storedUser = JSON.parse(localStorage.getItem("user"));
-  const currentUserId = storedUser?.id;
+  const currentUserId = storedUser?.id || storedUser?._id;
 
-  // 🔹 Limpiar resultados cuando se cambia el tipo de búsqueda
+  // Limpiar resultados cuando se cambia el tipo de búsqueda
   useEffect(() => {
     setResults([]);
     setQuery("");
   }, [searchType]);
 
-  // 🔹 Lógica de búsqueda
+  // Lógica de búsqueda
   useEffect(() => {
-    // Evitar llamadas innecesarias
-    if (searchType !== "following" && query.trim() === "") {
+    if (!query.trim() && searchType !== "following") {
       setResults([]);
       return;
     }
@@ -30,20 +33,18 @@ function Search({ setPage }) {
         let endpoint = "";
 
         if (searchType === "users") {
-          endpoint = `http://localhost:5000/api/users/search?query=${encodeURIComponent(
-            query
-          )}`;
+          endpoint = `${API_URL}/api/users/search?query=${encodeURIComponent(query)}`;
         } else if (searchType === "posts") {
-          endpoint = `http://localhost:5000/api/posts/search?query=${encodeURIComponent(
-            query
-          )}`;
+          endpoint = `${API_URL}/api/posts/search?query=${encodeURIComponent(query)}`;
+        } else if (searchType === "hashtags") {
+          endpoint = `${API_URL}/api/posts/searchByHashtag?hashtag=${encodeURIComponent(query.replace("#", ""))}`;
         } else if (searchType === "following") {
           if (!currentUserId) {
             console.warn("No se encontró el usuario en localStorage");
             setResults([]);
             return;
           }
-          endpoint = `http://localhost:5000/api/users/following?userId=${currentUserId}`;
+          endpoint = `${API_URL}/api/users/following?userId=${currentUserId}`;
         }
 
         if (!endpoint) return;
@@ -51,7 +52,6 @@ function Search({ setPage }) {
         const response = await fetch(endpoint);
         const data = await response.json();
 
-        // Aseguramos que cada usuario tenga la propiedad isFollowing
         if (searchType === "users" || searchType === "following") {
           const processed = data.map((u) => ({
             ...u,
@@ -68,9 +68,9 @@ function Search({ setPage }) {
 
     const delay = setTimeout(fetchResults, 400);
     return () => clearTimeout(delay);
-  }, [query, searchType, currentUserId]);
+  }, [query, searchType, currentUserId, API_URL]);
 
-  // 🔹 Seguir / dejar de seguir
+  // Seguir / dejar de seguir
   const handleFollow = async (targetUserId) => {
     try {
       if (!currentUserId) {
@@ -78,19 +78,13 @@ function Search({ setPage }) {
         return;
       }
 
-      const response = await fetch(
-        `http://localhost:5000/api/users/${targetUserId}/follow`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: currentUserId }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/users/${targetUserId}/follow`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: currentUserId }),
+      });
 
       const data = await response.json();
-      console.log(data.message);
-
-      // Actualizar visualmente el estado de seguimiento
       setResults((prev) =>
         prev.map((u) =>
           u._id === targetUserId ? { ...u, isFollowing: data.following } : u
@@ -112,7 +106,13 @@ function Search({ setPage }) {
           <input
             type="text"
             placeholder={`Buscar ${
-              searchType === "users" ? "usuarios" : "posts"
+              searchType === "users"
+                ? "usuarios"
+                : searchType === "posts"
+                ? "posts"
+                : searchType === "hashtags"
+                ? "por hashtag (#ejemplo)"
+                : ""
             }`}
             className="input-buscar"
             value={query}
@@ -121,26 +121,37 @@ function Search({ setPage }) {
         )}
       </header>
 
-      {/* Toggle entre usuarios, posts y siguiendo */}
+      {/* 🔹 TOGGLE SEPARADO */}
       <div className="toggle-container">
-        <button
-          className={`toggle-btn ${searchType === "users" ? "activo" : ""}`}
-          onClick={() => setSearchType("users")}
-        >
-          Usuarios
-        </button>
-        <button
-          className={`toggle-btn ${searchType === "posts" ? "activo" : ""}`}
-          onClick={() => setSearchType("posts")}
-        >
-          Posts
-        </button>
-        <button
-          className={`toggle-btn ${searchType === "following" ? "activo" : ""}`}
-          onClick={() => setSearchType("following")}
-        >
-          Siguiendo
-        </button>
+        <div className="toggle-group">
+          <button
+            className={`toggle-btn ${searchType === "users" ? "activo" : ""}`}
+            onClick={() => setSearchType("users")}
+          >
+            Usuarios
+          </button>
+          <button
+            className={`toggle-btn ${searchType === "following" ? "activo" : ""}`}
+            onClick={() => setSearchType("following")}
+          >
+            Siguiendo
+          </button>
+        </div>
+
+        <div className="toggle-group">
+          <button
+            className={`toggle-btn ${searchType === "posts" ? "activo" : ""}`}
+            onClick={() => setSearchType("posts")}
+          >
+            Posts
+          </button>
+          <button
+            className={`toggle-btn ${searchType === "hashtags" ? "activo" : ""}`}
+            onClick={() => setSearchType("hashtags")}
+          >
+            Hashtags
+          </button>
+        </div>
       </div>
 
       {/* RESULTADOS */}
@@ -154,21 +165,16 @@ function Search({ setPage }) {
             <h3>
               {searchType === "users"
                 ? "Resultados (Usuarios)"
+                : searchType === "following"
+                ? "Usuarios que sigues"
                 : searchType === "posts"
                 ? "Resultados (Posts)"
-                : "Usuarios que sigues"}
+                : "Resultados (Hashtags)"}
             </h3>
 
             {results.length > 0 ? (
               results.map((item) =>
-                searchType === "posts" ? (
-                  <div key={item._id} className="post-item">
-                    <div className="post-info">
-                      <span className="post-titulo">{item.titulo}</span>
-                      <p className="post-contenido">{item.contenido}</p>
-                    </div>
-                  </div>
-                ) : (
+                searchType === "users" || searchType === "following" ? (
                   <div key={item._id} className="reciente-item">
                     <div className="reciente-foto"></div>
                     <div className="reciente-info">
@@ -184,14 +190,30 @@ function Search({ setPage }) {
                       </button>
                     )}
                   </div>
+                ) : (
+                  <div key={item._id} className="post-item">
+                    <div className="post-info">
+                      <span className="post-titulo">{item.titulo}</span>
+                      <p className="post-contenido">{item.contenido}</p>
+                      {item.hashtags?.length > 0 && (
+                        <div className="post-hashtags">
+                          {item.hashtags.map((tag, i) => (
+                            <span key={i} className="hashtag">
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 )
               )
             ) : (
               <p>
                 {searchType === "following"
                   ? "No sigues a ningún usuario aún."
-                  : `No se encontraron ${
-                      searchType === "users" ? "usuarios" : "posts"
+                  : `No se encontraron resultados para ${
+                      searchType === "hashtags" ? "ese hashtag" : searchType
                     }`}
               </p>
             )}
@@ -201,21 +223,11 @@ function Search({ setPage }) {
 
       {/* FOOTER */}
       <footer className="perfil-footer">
-        <div className="footer-icon" onClick={() => setPage("home")}>
-          🏠
-        </div>
-        <div className="footer-icon activa" onClick={() => setPage("search")}>
-          🔍
-        </div>
-        <div className="footer-icon" onClick={() => setPage("post")}>
-          ➕
-        </div>
-        <div className="footer-icon" onClick={() => setPage("reels")}>
-          🎞️
-        </div>
-        <div className="footer-icon" onClick={() => setPage("perfil")}>
-          👤
-        </div>
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
       </footer>
     </div>
   );

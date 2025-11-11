@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import "./cssReels.css";
 import './general.css';
 
@@ -198,6 +199,14 @@ export default function Reels() {
           )}
         </div>
       ))}
+       {/* FOOTER IGUAL QUE HOME */}
+       <footer className="perfil-footer">
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon activa">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
+      </footer>
     </div>
   );
 }
