@@ -234,4 +234,3 @@ function Search({ setPage }) {
 }
 
 export default Search;
-
