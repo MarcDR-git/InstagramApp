@@ -12,13 +12,18 @@ const Home = () => {
   const [likes, setLikes] = useState({});
   const [carouselIndex, setCarouselIndex] = useState({});
   const heartsRef = useRef({});
+  // 🔹 Función logout
+const handleLogout = () => {
+  localStorage.removeItem('user'); // eliminar usuario del localStorage
+  window.location.href = '/';  // redirigir a login
+};
 
   // 🔹 Cargar usuario y posts
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
-      window.location.href = "/login";
+      window.location.href = "/";
       return;
     }
     setUser(storedUser);
@@ -112,6 +117,26 @@ const Home = () => {
       {/* HEADER */}
       <div className="header-placeholder">
         <h1>Instagram</h1>
+        <div className="header-placeholder">
+          
+  <h1>Instagram</h1>
+  <button
+    className="btn-neon logout-btn"
+    onClick={handleLogout}
+    style={{ 
+      flex: "left",
+      fontSize: "0.8rem",      
+      padding: "2px 4px",      
+      marginLeft: "20px",
+      minWidth: "auto",         
+      width: "auto",            
+      height: "24px"            
+    }}
+  >
+    Logout
+  </button>
+</div>
+
       </div>
 
       {/* FEED */}

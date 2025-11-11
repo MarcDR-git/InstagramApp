@@ -21,7 +21,7 @@ export default function Reels() {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
-      window.location.href = "/login";
+      window.location.href = "/";
       return;
     }
     setUser(storedUser);

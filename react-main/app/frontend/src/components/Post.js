@@ -208,18 +208,18 @@ function Post() {
         <label>Contenido</label>
         <textarea name="contenido" value={formData.contenido} onChange={handleChange} />
 
-        <label>Hashtags (separados por coma)</label>
+        <label>Hashtags (separa con comas)</label>
         <input name="hashtags" value={formData.hashtags} onChange={handleChange} />
 
         <label>Ubicación</label>
         <input name="ubicacion" value={formData.ubicacion} onChange={handleChange} />
 
-        <label>Etiquetar usuarios (separados por coma)</label>
+        <label>Etiquetar usuarios (usa el buscador)</label>
         <input name="etiquetar" value={formData.etiquetar} onChange={handleChange} />
 
         {/* Buscador de usuarios */}
         <div className="user-search" style={{ marginTop: "10px" }}>
-          <label>Buscar usuario</label>
+          <label>Buscador de usuario</label>
           <input
             type="text"
             value={userQuery}
@@ -239,21 +239,22 @@ function Post() {
             <ul className="search-results">
               {searchResults.map((user) => (
                 <li
-                  key={user._id}
-                  onClick={() => {
-                    const currentTags = formData.etiquetar
-                      .split(",")
-                      .map(u => u.trim())
-                      .filter(Boolean);
-                    if (!currentTags.includes(user.username)) {
-                      const newTags = [...currentTags, user.username].join(", ");
-                      setFormData(prev => ({ ...prev, etiquetar: newTags }));
-                    }
-                  }}
-                  style={{ cursor: "pointer" }}
-                >
-                  <strong>{user.username}</strong> — {user._id}
-                </li>
+                key={user._id}
+                onClick={() => {
+                  const currentTags = formData.etiquetar
+                    .split(",")
+                    .map(u => u.trim())
+                    .filter(Boolean);
+                  if (!currentTags.includes(user._id)) {
+                    const newTags = [...currentTags, user._id].join(", ");
+                    setFormData(prev => ({ ...prev, etiquetar: newTags }));
+                  }
+                }}
+                style={{ cursor: "pointer" }}
+              >
+                <strong>{user.username}</strong> — {user._id}
+              </li>
+              
               ))}
             </ul>
           )}

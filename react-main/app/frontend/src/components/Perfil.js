@@ -17,13 +17,13 @@ const Perfil = () => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
-      window.location.href = "/login";
+      window.location.href = "/";
       return;
     }
     setUser(storedUser);
 
-    fetchUserData(storedUser.id);
-    fetchPosts(storedUser.id, "publicaciones");
+    fetchUserData(storedUser.id || storedUser._id);
+    fetchPosts(storedUser.id || storedUser._id, "publicaciones");
   }, []);
 
   const fetchUserData = async (userId) => {
@@ -57,7 +57,28 @@ const Perfil = () => {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    if (user) fetchPosts(user.id, tab);
+    if (user) fetchPosts(user.id || user._id, tab);
+  };
+
+  const handleDelete = async (postId) => {
+    if (!window.confirm("¿Seguro que quieres eliminar este post?")) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/posts/${postId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        alert("Post eliminado ✅");
+        setPosts(posts.filter((p) => p._id !== postId));
+      } else {
+        alert(data.message || "Error al eliminar el post");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error al eliminar el post");
+    }
   };
 
   if (!user) return <p>Cargando usuario...</p>;
@@ -148,8 +169,32 @@ const Perfil = () => {
             <div
               key={post._id}
               className="post-item"
-              style={{ "--delay": `${0.1 * (index + 1)}s` }}
+              style={{ "--delay": `${0.1 * (index + 1)}s`, position: "relative" }}
             >
+              {/* Botón X solo si es tu publicación */}
+              {activeTab === "publicaciones" && (
+                <button
+                  onClick={() => handleDelete(post._id)}
+                  style={{
+                    position: "absolute",
+                    top: "5px",
+                    right: "5px",
+                    background: "rgba(255,0,0,0.8)",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "50%",
+                    width: "20px",
+                    height: "20px",
+                    cursor: "pointer",
+                    fontWeight: "bold",
+                    zIndex: 10,
+                  }}
+                  title="Eliminar post"
+                >
+                 
+                </button>
+              )}
+
               <img
                 src={
                   post.imagenes && post.imagenes.length > 0
