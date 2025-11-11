@@ -1,20 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
-// 🔹 Importa las páginas desde components (no pages)
-import Perfil from "./components/Perfil";
-import Home from "./components/Home";
+import Register from "./components/Register";
 import Login from "./components/Login";
 import Post from "./components/Post";
-import Search from "./components/Search";
 import Reels from "./components/Reels";
+import Home from "./components/Home";
+import Perfil from "./components/Perfil";
+import Search from "./components/Search";
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Login />} />
+        <Route path="/home" element={<Home />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/post" element={<Post />} />
         <Route path="/search" element={<Search />} />
@@ -25,3 +25,6 @@ function App() {
 }
 
 export default App;
+
+
+

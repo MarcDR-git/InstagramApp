@@ -1,125 +1,182 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
 import "./cssPost.css";
 import "./general.css";
 
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-
 function Post() {
-  const [titulo, setTitulo] = useState("");
-  const [contenido, setContenido] = useState("");
-  const [ubicacion, setUbicacion] = useState("");
-  const [hashtags, setHashtags] = useState("");
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedImages, setSelectedImages] = useState([]);
   const [images, setImages] = useState([
-    "/rback.jpg",
     "/registerbackground.jpeg",
     "https://picsum.photos/id/1015/400/400",
     "https://picsum.photos/id/1016/400/400",
     "https://picsum.photos/id/1021/400/400",
-    "https://picsum.photos/id/1025/400/400",
-    "https://picsum.photos/id/1035/400/400",
-    "https://picsum.photos/id/1040/400/400",
-    "https://picsum.photos/id/1045/400/400",
   ]);
 
-  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    titulo: "",
+    contenido: "",
+    hashtags: "",
+    ubicacion: "",
+    etiquetar: "",
+    imagenesForm: [],
+  });
 
-  // Selección de imagen
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [userId, setUserId] = useState(null);
+
+  const [userQuery, setUserQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [showResults, setShowResults] = useState(false);
+
+  const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setUserId(user.id || user._id);
+    }
+  }, []);
+
+  // Selección de imágenes
   const handleSelect = (img) => {
-    setSelectedImage(img);
+    if (!selectedImages.includes(img)) {
+      const newSelected = [...selectedImages, img];
+      setSelectedImages(newSelected);
+      setFormData((prev) => ({ ...prev, imagenesForm: newSelected }));
+    }
   };
 
-  // Subir nuevas imágenes (local preview)
   const handleUpload = (e) => {
     const files = Array.from(e.target.files);
-    const newImages = files.map((file) => URL.createObjectURL(file));
+    const newImages = files
+      .map((file) => URL.createObjectURL(file))
+      .slice(0, 9 - images.length);
+
     if (newImages.length === 0) return;
-    setImages((prev) => [...prev, ...newImages].slice(0, 9));
+
+    setImages((prev) => [...prev, ...newImages]);
+    const newSelected = [...selectedImages, ...newImages];
+    setSelectedImages(newSelected);
+    setFormData((prev) => ({ ...prev, imagenesForm: newSelected }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setMensaje(null);
+  const handleClearImages = () => {
+    setSelectedImages([]);
+    setFormData((prev) => ({ ...prev, imagenesForm: [] }));
+  };
 
-    if (!titulo || !contenido) {
-      setMensaje("⚠️ Debes llenar título y contenido.");
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+
+  // Crear post
+  const handleSubmit = async () => {
+    setError("");
+    setSuccess("");
+
+    if (!formData.titulo || !formData.contenido) {
+      setError("Título y contenido son obligatorios");
+      return;
+    }
+
+    if (!userId) {
+      setError("No se ha detectado un usuario logueado. Inicia sesión nuevamente.");
       return;
     }
 
     try {
-      const user_id = "672b4c1f6f7b9f8a8870b123"; // ← reemplazar luego dinámicamente
-
-      const body = {
-        titulo,
-        contenido,
-        user_id,
-        url_imagen: selectedImage || null,
-        ubicacion: ubicacion.trim() || null,
-        hashtags: hashtags
-          .split(/[ ,]+/)
-          .map((tag) => tag.startsWith("#") ? tag : `#${tag}`)
-          .filter((tag) => tag.length > 1),
-      };
-
-      const resp = await fetch("https://localhost:5000/api/posts", {
+      const response = await fetch(`${API_URL}/api/posts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          titulo: formData.titulo,
+          contenido: formData.contenido,
+          user_id: userId,
+          imagenes: formData.imagenesForm.length > 0 ? formData.imagenesForm : null,
+          hashtags: formData.hashtags
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+          ubicacion: formData.ubicacion || null,
+          etiquetas: formData.etiquetar
+            .split(",")
+            .map((u) => u.trim())
+            .filter(Boolean),
+        }),
       });
 
-      if (!resp.ok) throw new Error(`Error HTTP ${resp.status}`);
-      const data = await resp.json();
-      setMensaje("✅ Post publicado correctamente.");
-      setUltimoPost(data);
+      const data = await response.json();
 
-      // Reiniciar formulario
-      setTitulo("");
-      setContenido("");
-      setUbicacion("");
-      setHashtags("");
-      setSelectedImage(null);
+      if (!response.ok) {
+        setError(data.message || "Error al crear el post");
+      } else {
+        setSuccess("✅ Post creado correctamente");
+        setFormData({
+          titulo: "",
+          contenido: "",
+          hashtags: "",
+          ubicacion: "",
+          etiquetar: "",
+          imagenesForm: [],
+        });
+        setSelectedImages([]);
+      }
     } catch (err) {
-      console.error(err);
-      setMensaje("❌ Error al publicar el post.");
+      setError("Error real: " + err.message);
+    }
+  };
+
+  // Buscar usuarios
+  const handleUserSearch = async () => {
+    if (!userQuery.trim()) {
+      setSearchResults([]);
+      setShowResults(false);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/api/users/search?query=${userQuery}`);
+      const data = await res.json();
+      setSearchResults(data);
+      setShowResults(true);
+    } catch (err) {
+      console.error("Error buscando usuarios:", err);
     }
   };
 
   return (
     <div className="post-container neon-card">
-      {/* HEADER */}
-      <header className="post-header">
-        <div className="back-icon" onClick={() => navigate("/")}>←</div>
-        <h2 className="post-title">Nueva Publicación</h2>
-        <div className="settings-icon">⚙️</div>
-      </header>
+      <h2 className="post-title">Nueva Publicación</h2>
 
-      {/* Subir foto */}
+      {/* Subir fotos */}
       <div className="upload-section">
         <label htmlFor="upload-photo" className="btn-neon">
           Subir foto
         </label>
         <input
-          type="text"
-          placeholder="Título"
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
-          className="input-neon"
+          id="upload-photo"
+          type="file"
+          accept="image/*"
+          multiple
+          style={{ display: "none" }}
+          onChange={handleUpload}
         />
-        <textarea
-          placeholder="Escribe algo..."
-          value={contenido}
-          onChange={(e) => setContenido(e.target.value)}
-          className="textarea-neon"
-        />
+        {selectedImages.length > 0 && (
+          <button className="btn-neon" onClick={handleClearImages} style={{ marginLeft: "10px" }}>
+            Vaciar imágenes
+          </button>
+        )}
+      </div>
 
-      {/* Galería o vista previa */}
-      {!selectedImage ? (
+      {/* Galería */}
+      {images.length > 0 && (
         <div className="grid-gallery">
           {images.map((img, index) => (
             <div
               key={index}
-              className="photo-box neon-border"
+              className={`photo-box neon-border ${
+                selectedImages.includes(img) ? "selected" : ""
+              }`}
               onClick={() => handleSelect(img)}
             >
               <img src={img} alt={`post-${index}`} />
@@ -129,86 +186,90 @@ function Post() {
             </div>
           ))}
         </div>
+      )}
 
-        {!selectedImage ? (
-          <div className="grid-gallery">
-            {images.map((img, index) => (
-              <div
-                key={index}
-                className="photo-box neon-border"
-                onClick={() => handleSelect(img)}
-              >
-                <img src={img} alt={`post-${index}`} />
-                <div className="overlay">
-                  <span className="plus-symbol">+</span>
-                </div>
-              </div>
+      {/* Lista de imágenes seleccionadas */}
+      {formData.imagenesForm.length > 0 && (
+        <div className="selected-images-list">
+          <h4>Imágenes seleccionadas ({formData.imagenesForm.length}):</h4>
+          <ul>
+            {formData.imagenesForm.map((img, idx) => (
+              <li key={idx}>{img}</li>
             ))}
-          </div>
-        ) : (
-          <div className="selected-preview">
-            <div className="selected-image neon-border">
-              <img src={selectedImage} alt="selected" />
-            </div>
-            <button
-              type="button"
-              className="btn-neon"
-              onClick={() => setSelectedImage(null)}
-            >
-              Elegir otra foto
-            </button>
-          </div>
-        )}
-
-        <button type="submit" className="btn-neon" style={{ marginTop: "1rem" }}>
-          Publicar
-        </button>
-
-        {mensaje && <p className="status-msg">{mensaje}</p>}
-      </form>
-
-      {ultimoPost && (
-        <div className="preview neon-border" style={{ marginTop: "2rem", padding: "1rem" }}>
-          <h3>{ultimoPost.titulo}</h3>
-          <p>{ultimoPost.contenido}</p>
-          {ultimoPost.url_imagen && (
-            <img
-              src={ultimoPost.url_imagen}
-              alt="imagen"
-              style={{ width: "100%", borderRadius: "10px", marginTop: "10px" }}
-            />
-          )}
-          {ultimoPost.ubicacion && (
-            <p>
-              📍{" "}
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  ultimoPost.ubicacion
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="location-link"
-              >
-                {ultimoPost.ubicacion}
-              </a>
-            </p>
-          )}
-          {ultimoPost.hashtags && ultimoPost.hashtags.length > 0 && (
-            <p style={{ marginTop: "8px", color: "#00ffff" }}>
-              {ultimoPost.hashtags.join(" ")}
-            </p>
-          )}
+          </ul>
         </div>
       )}
 
-      {/* FOOTER */}
-      <footer className="perfil-footer">
-        <div className="footer-icon" onClick={() => navigate("/")}>🏠</div>
-        <div className="footer-icon" onClick={() => navigate("/search")}>🔍</div>
-        <div className="footer-icon center activa" onClick={() => navigate("/post")}>➕</div>
-        <div className="footer-icon" onClick={() => navigate("/reels")}>🎞️</div>
-        <div className="footer-icon" onClick={() => navigate("/perfil")}>👤</div>
-      </footer>
+      {/* Formulario */}
+      <div className="post-form">
+        <label>Título</label>
+        <input name="titulo" value={formData.titulo} onChange={handleChange} />
+
+        <label>Contenido</label>
+        <textarea name="contenido" value={formData.contenido} onChange={handleChange} />
+
+        <label>Hashtags (separados por coma)</label>
+        <input name="hashtags" value={formData.hashtags} onChange={handleChange} />
+
+        <label>Ubicación</label>
+        <input name="ubicacion" value={formData.ubicacion} onChange={handleChange} />
+
+        <label>Etiquetar usuarios (separados por coma)</label>
+        <input name="etiquetar" value={formData.etiquetar} onChange={handleChange} />
+
+        {/* Buscador de usuarios */}
+        <div className="user-search" style={{ marginTop: "10px" }}>
+          <label>Buscar usuario</label>
+          <input
+            type="text"
+            value={userQuery}
+            onChange={(e) => setUserQuery(e.target.value)}
+            placeholder="Escribe nombre de usuario..."
+          />
+          <button
+            type="button"
+            className="btn-neon"
+            onClick={handleUserSearch}
+            style={{ marginLeft: "10px" }}
+          >
+            Buscar
+          </button>
+
+          {showResults && searchResults.length > 0 && (
+            <ul className="search-results">
+              {searchResults.map((user) => (
+                <li
+                  key={user._id}
+                  onClick={() => {
+                    const currentTags = formData.etiquetar
+                      .split(",")
+                      .map(u => u.trim())
+                      .filter(Boolean);
+                    if (!currentTags.includes(user.username)) {
+                      const newTags = [...currentTags, user.username].join(", ");
+                      setFormData(prev => ({ ...prev, etiquetar: newTags }));
+                    }
+                  }}
+                  style={{ cursor: "pointer" }}
+                >
+                  <strong>{user.username}</strong> — {user._id}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {showResults && searchResults.length === 0 && (
+            <div>No se encontraron usuarios</div>
+          )}
+        </div>
+
+        <button className="btn-neon" type="button" onClick={handleSubmit} style={{ marginTop: "15px" }}>
+          Crear Post
+        </button>
+
+        {error && <div style={{ color: "red", marginTop: "10px" }}>{error}</div>}
+        {success && <div style={{ color: "green", marginTop: "10px" }}>{success}</div>}
+      </div>
     </div>
   );
 }

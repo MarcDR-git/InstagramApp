@@ -2,26 +2,69 @@ const express = require('express');
 const router = express.Router();
 const Post = require('../models/Post');
 
+// Buscar posts por texto
 router.get('/search', async (req, res) => {
   try {
     const { query } = req.query;
-    if (!query || query.trim() === "") return res.json([]);
+    if (!query || query.trim() === "") {
+      return res.json([]);
+    }
 
+    // Buscar por título o contenido
     const posts = await Post.find({
       $or: [
         { titulo: { $regex: query, $options: "i" } },
-        { contenido: { $regex: query, $options: "i" } },
-        { hashtags: { $regex: query, $options: "i" } },
-        { ubicacion: { $regex: query, $options: "i" } }
+        { contenido: { $regex: query, $options: "i" } }
       ]
     }).populate('user_id', 'username email');
 
     res.json(posts);
   } catch (err) {
+    console.error("Error al buscar posts:", err);
     res.status(500).json({ message: 'Error al buscar posts', error: err.message });
   }
 });
 
+// 🔹 Buscar posts por hashtag específico
+router.get("/searchByHashtag", async (req, res) => {
+  try {
+    const { hashtag } = req.query;
+
+    if (!hashtag || hashtag.trim() === "") {
+      return res.status(400).json({ message: "Debe proporcionar un hashtag válido." });
+    }
+
+    const cleanHashtag = hashtag.replace("#", "").trim();
+
+    const posts = await Post.find({
+      hashtags: { $regex: cleanHashtag, $options: "i" },
+    }).sort({ fecha_creacion: -1 });
+
+    res.json(posts);
+  } catch (error) {
+    console.error("Error al buscar por hashtag:", error);
+    res.status(500).json({ message: "Error interno del servidor." });
+  }
+});
+
+// GET posts donde el usuario está etiquetado
+router.get("/tagged/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const posts = await Post.find({ etiquetas: userId })
+      .populate('user_id', 'username email')
+      .sort({ fecha_creacion: -1 });
+
+    res.json(posts);
+  } catch (err) {
+    res.status(500).json({ message: 'Error al obtener posts etiquetados', error: err.message });
+  }
+});
+
+
+
+// GET all posts
 router.get('/', async (req, res) => {
   try {
     const posts = await Post.find().populate('user_id', 'username email');
@@ -31,6 +74,7 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET post by id
 router.get('/:id', async (req, res) => {
   try {
     const post = await Post.findById(req.params.id).populate('user_id', 'username email');
@@ -41,17 +85,20 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+// GET all posts
 router.get('/user/:userId', async (req, res) => {
   try {
     const posts = await Post.find({ user_id: req.params.userId }).populate('user_id', 'username email');
     res.json(posts);
   } catch (err) {
-    res.status(500).json({ message: 'Error al obtener publicaciones del usuario', error: err.message });
+    res.status(500).json({ message: 'Error al obtener las publicaciones del usuario', error: err.message });
   }
 });
 
+
+// Create post
 router.post('/', async (req, res) => {
-  const { titulo, contenido, user_id, url_imagen, ubicacion, hashtags } = req.body;
+  const { titulo, contenido, user_id, imagenes, hashtags, ubicacion, etiquetas } = req.body;
 
   if (!titulo || !contenido || !user_id) {
     return res.status(400).json({ message: 'Faltan campos obligatorios' });
@@ -61,13 +108,10 @@ router.post('/', async (req, res) => {
     titulo,
     contenido,
     user_id,
-    url_imagen: url_imagen || null,
+    imagenes: Array.isArray(imagenes) ? imagenes : [], // aseguramos array
+    hashtags: Array.isArray(hashtags) ? hashtags : [],
     ubicacion: ubicacion || null,
-    hashtags: Array.isArray(hashtags)
-      ? hashtags
-      : typeof hashtags === "string"
-      ? hashtags.split(/[ ,]+/).map((tag) => tag.trim()).filter((t) => t)
-      : []
+    etiquetas: Array.isArray(etiquetas) ? etiquetas : [] // aseguramos array
   });
 
   try {
@@ -78,9 +122,20 @@ router.post('/', async (req, res) => {
   }
 });
 
+// Update post
 router.put('/:id', async (req, res) => {
   try {
-    const updateData = { ...req.body };
+    const { titulo, contenido, imagenes, hashtags, ubicacion, etiquetas } = req.body;
+
+    const updateData = {
+      ...(titulo && { titulo }),
+      ...(contenido && { contenido }),
+      ...(Array.isArray(imagenes) ? { imagenes } : {}),
+      ...(Array.isArray(hashtags) ? { hashtags } : {}),
+      ...(ubicacion && { ubicacion }),
+      ...(Array.isArray(etiquetas) ? { etiquetas } : {})
+    };
+
     const updatedPost = await Post.findByIdAndUpdate(
       req.params.id,
       updateData,
@@ -94,6 +149,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+
+// DELETE
 router.delete('/:id', async (req, res) => {
   try {
     const deletedPost = await Post.findByIdAndDelete(req.params.id);
@@ -104,6 +161,9 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+module.exports = router;
+
+//Like/unlike
 router.post('/:postId/like', async (req, res) => {
   try {
     const { user_id } = req.body;
@@ -115,9 +175,9 @@ router.post('/:postId/like', async (req, res) => {
     const userIndex = post.likes.indexOf(user_id);
 
     if (userIndex === -1) {
-      post.likes.push(user_id);
+      post.likes.push(user_id); // añadir like
     } else {
-      post.likes.splice(userIndex, 1);
+      post.likes.splice(userIndex, 1); // quitar like
     }
 
     await post.save();
@@ -130,6 +190,7 @@ router.post('/:postId/like', async (req, res) => {
   }
 });
 
+// Añadir comentario
 router.post('/:postId/comentarios', async (req, res) => {
   try {
     const { user_id, texto } = req.body;
@@ -148,5 +209,3 @@ router.post('/:postId/comentarios', async (req, res) => {
     res.status(500).json({ message: 'Error al añadir comentario', error: err.message });
   }
 });
-
-module.exports = router;

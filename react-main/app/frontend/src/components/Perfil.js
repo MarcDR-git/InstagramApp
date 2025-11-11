@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+
 import "./cssPerfil.css";
 import "./general.css";
 
@@ -8,40 +9,68 @@ const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 const Perfil = () => {
   const [posts, setPosts] = useState([]);
   const [user, setUser] = useState(null);
-  const navigate = useNavigate();
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [activeTab, setActiveTab] = useState("publicaciones"); // "publicaciones" o "etiquetas"
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
-
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
-      navigate("/login");
+      window.location.href = "/login";
       return;
     }
-
     setUser(storedUser);
 
-    const fetchPosts = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/posts/user/${storedUser.id}`);
-        if (!res.ok) throw new Error("Error al obtener publicaciones");
-        const data = await res.json();
-        setPosts(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error("Error al cargar publicaciones:", error);
+    fetchUserData(storedUser.id);
+    fetchPosts(storedUser.id, "publicaciones");
+  }, []);
+
+  const fetchUserData = async (userId) => {
+    try {
+      const res = await fetch(`${API_URL}/api/users/${userId}`);
+      const data = await res.json();
+      if (data && data.followers) {
+        setFollowersCount(data.followers.length);
+        setFollowingCount(data.followingCount || 0);
       }
-    };
+    } catch (error) {
+      console.error("Error al cargar datos del usuario:", error);
+    }
+  };
 
-    fetchPosts();
-  }, [navigate]);
+  const fetchPosts = async (userId, tab) => {
+    try {
+      let url = "";
+      if (tab === "publicaciones") {
+        url = `${API_URL}/api/posts/user/${userId}`;
+      } else if (tab === "etiquetas") {
+        url = `${API_URL}/api/posts/tagged/${userId}`;
+      }
+      const res = await fetch(url);
+      const data = await res.json();
+      setPosts(data);
+    } catch (error) {
+      console.error("Error al cargar posts:", error);
+    }
+  };
 
-  if (!user) return <p className="sin-posts">Cargando usuario...</p>;
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    if (user) fetchPosts(user.id, tab);
+  };
+
+  if (!user) return <p>Cargando usuario...</p>;
 
   return (
     <div className="perfil-container">
       {/* HEADER */}
       <header className="perfil-header">
         <div className="app-navbar">
+          <div className="home-button">
+            <span>HOME</span>
+          </div>
+          <div className="settings-icon">⚙️</div>
         </div>
 
         <div className="header-top">
@@ -59,11 +88,11 @@ const Perfil = () => {
                 <span className="etiqueta">Publicaciones</span>
               </div>
               <div className="contador-item">
-                <span className="numero">1200</span>
+                <span className="numero">{followersCount}</span>
                 <span className="etiqueta">Seguidores</span>
               </div>
               <div className="contador-item">
-                <span className="numero">580</span>
+                <span className="numero">{followingCount}</span>
                 <span className="etiqueta">Seguidos</span>
               </div>
             </div>
@@ -97,40 +126,53 @@ const Perfil = () => {
 
       {/* TABS */}
       <nav className="perfil-tabs">
-        <button className="tab activa">Publicaciones</button>
-        <button className="tab">Guardados</button>
-        <button className="tab">Etiquetas</button>
+        <button
+          className={`tab ${activeTab === "publicaciones" ? "activa" : ""}`}
+          onClick={() => handleTabChange("publicaciones")}
+        >
+          Publicaciones
+        </button>
+        <button
+          className={`tab ${activeTab === "etiquetas" ? "activa" : ""}`}
+          onClick={() => handleTabChange("etiquetas")}
+        >
+          Etiquetas
+        </button>
         <div className="tab-indicator"></div>
       </nav>
 
-      {/* GRILLA */}
+      {/* GRILLA DE POSTS */}
       <section className="perfil-grid">
         {posts.length > 0 ? (
           posts.map((post, index) => (
             <div
-              key={post._id || index}
+              key={post._id}
               className="post-item"
               style={{ "--delay": `${0.1 * (index + 1)}s` }}
             >
               <img
                 src={
-                  post.url_imagen
-                    ? `${API_URL}${post.url_imagen}`
+                  post.imagenes && post.imagenes.length > 0
+                    ? post.imagenes[0]
                     : "https://via.placeholder.com/300"
                 }
-                alt={post.titulo || "post"}
+                alt={post.titulo}
                 className="post-img"
               />
             </div>
           ))
         ) : (
-          <p className="sin-posts">No hay publicaciones aún</p>
+          <p className="sin-posts">
+            {activeTab === "publicaciones"
+              ? "No hay publicaciones aún"
+              : "No estás etiquetado en ningún post"}
+          </p>
         )}
       </section>
 
       {/* FOOTER */}
       <footer className="perfil-footer">
-        <Link to="/" className="footer-icon">🏠</Link>
+        <Link to="/home" className="footer-icon">🏠</Link>
         <Link to="/search" className="footer-icon">🔍</Link>
         <Link to="/post" className="footer-icon center">➕</Link>
         <Link to="/reels" className="footer-icon">🎞️</Link>
@@ -141,3 +183,4 @@ const Perfil = () => {
 };
 
 export default Perfil;
+

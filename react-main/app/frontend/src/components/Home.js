@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+
 import "./cssHome.css";
-import "./general.css";
+import './general.css';
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
@@ -9,9 +10,8 @@ const Home = () => {
   const [posts, setPosts] = useState([]);
   const [user, setUser] = useState(null);
   const [likes, setLikes] = useState({});
+  const [carouselIndex, setCarouselIndex] = useState({});
   const heartsRef = useRef({});
-  const navigate = useNavigate();
-
 
   // 🔹 Cargar usuario y posts
   useEffect(() => {
@@ -28,6 +28,11 @@ const Home = () => {
         const res = await fetch(`${API_URL}/api/posts`);
         const data = await res.json();
         setPosts(data);
+
+        // Inicializa índice del carrusel a 0 para cada post
+        const initialIndex = {};
+        data.forEach((p) => { initialIndex[p._id] = 0; });
+        setCarouselIndex(initialIndex);
       } catch (error) {
         console.error("Error al cargar publicaciones:", error);
       }
@@ -36,7 +41,7 @@ const Home = () => {
     fetchPosts();
   }, []);
 
-  // ❤️ Toggle Like (actualiza base de datos y UI)
+  // ❤️ Toggle Like
   const toggleLike = async (postId) => {
     if (!user) return;
 
@@ -49,7 +54,6 @@ const Home = () => {
 
       const data = await res.json();
 
-      // Actualizar lista de posts localmente
       setPosts((prevPosts) =>
         prevPosts.map((p) =>
           p._id === postId
@@ -64,7 +68,6 @@ const Home = () => {
         )
       );
 
-      // Cambiar estado visual del botón
       setLikes((prev) => ({
         ...prev,
         [postId]: data.message === "Like añadido",
@@ -83,6 +86,21 @@ const Home = () => {
     setTimeout(() => heart.classList.remove("show"), 800);
   };
 
+  // 🚀 Carrusel de imágenes
+  const prevImage = (postId) => {
+    setCarouselIndex((prev) => {
+      const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
+      return { ...prev, [postId]: prev[postId] > 0 ? prev[postId] - 1 : total - 1 };
+    });
+  };
+
+  const nextImage = (postId) => {
+    setCarouselIndex((prev) => {
+      const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
+      return { ...prev, [postId]: (prev[postId] + 1) % total };
+    });
+  };
+
   const sharePost = (link) => {
     navigator.clipboard.writeText(link).then(() => alert("Link copiado"));
   };
@@ -99,77 +117,80 @@ const Home = () => {
       {/* FEED */}
       <div className="feed-container">
         {posts.length > 0 ? (
-          posts.map((post, index) => (
-            <div className="post-card" key={post._id}>
-              <div className="post-header">
-                <div className="user-avatar">
-                  {post.user_id?.username?.charAt(0).toUpperCase() || "?"}
+          posts.map((post) => {
+            const images = post.imagenes && post.imagenes.length > 0
+              ? post.imagenes
+              : [post.url_imagen || "https://via.placeholder.com/600"];
+            const currentImgIndex = carouselIndex[post._id] || 0;
+
+            return (
+              <div className="post-card" key={post._id}>
+                <div className="post-header">
+                  <div className="user-avatar">
+                    {post.user_id?.username?.charAt(0).toUpperCase() || "?"}
+                  </div>
+                  <div className="user-name">@{post.user_id?.username || "usuario"}</div>
                 </div>
-                <div className="user-name">
-                  @{post.user_id?.username || "usuario"}
+
+                <div className="img-wrapper">
+                  {/* Carrusel */}
+                  <div className="carousel-wrapper">
+                    <img
+                      className="post-img"
+                      src={images[currentImgIndex]}
+                      alt={post.titulo}
+                      onDoubleClick={() => handleDoubleClick(post._id)}
+                    />
+                  </div>
+                  {images.length > 1 && (
+                      <>
+                        <button className="carousel-btn right" onClick={() => nextImage(post._id)}>▶️</button>
+                      </>
+                    )}
+                  <div
+                    className="heart-overlay"
+                    ref={(el) => (heartsRef.current[post._id] = el)}
+                  >
+                    ❤
+                  </div>
+                </div>
+
+                <div className="post-description">{post.contenido}</div>
+                {post.hashtags && post.hashtags.length > 0 && (
+                  <div className="post-hashtags">
+                    {post.hashtags.map((tag, i) => (
+                      <span key={i} className="hashtag">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+                <div className="post-footer">
+                  <button
+                    className={`like-button ${post.likes?.includes(user.id) ? "liked" : ""}`}
+                    onClick={() => toggleLike(post._id)}
+                  >
+                    ❤ {post.likes?.length || 0}
+                  </button>
+                  <button onClick={() => sharePost(window.location.href)}>⤴</button>
                 </div>
               </div>
-
-              <div className="img-wrapper">
-                {/* Imagen de la base de datos */}
-                <img
-                  className="post-img"
-                  src={
-                    post.url_imagen
-                      ? `${API_URL}${post.url_imagen}`
-                      : "https://via.placeholder.com/600"
-                  }
-                  alt={post.titulo}
-                  onDoubleClick={() => handleDoubleClick(post._id)}
-                />
-
-                {/* Imagen generada (como antes) */}
-                <img
-                  className="post-img"
-                  src={`https://picsum.photos/600/600?random=${index + 1}`}
-                  alt={`Generada ${index + 1}`}
-                />
-
-                {/* Corazón de animación */}
-                <div
-                  className="heart-overlay"
-                  ref={(el) => (heartsRef.current[post._id] = el)}
-                >
-                  ❤
-                </div>
-              </div>
-
-              <div className="post-description">{post.contenido}</div>
-              <div className="post-footer">
-                <button
-                  className={`like-button ${
-                    post.likes?.includes(user.id) ? "liked" : ""
-                  }`}
-                  onClick={() => toggleLike(post._id)}
-                >
-                  ❤ {post.likes?.length || 0}
-                </button>
-                <button onClick={() => sharePost(window.location.href)}>⤴</button>
-              </div>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <p style={{ textAlign: "center", marginTop: "2rem" }}>
-            No hay publicaciones aún.
-          </p>
+          <p style={{ textAlign: "center", marginTop: "2rem" }}>No hay publicaciones aún.</p>
         )}
       </div>
 
-     {/* FOOTER */}
-     <footer className="perfil-footer">
-        <div className="footer-icon activa" onClick={() => navigate("/")}>🏠</div>
-        <div className="footer-icon" onClick={() => navigate("/search")}>🔍</div>
-        <div className="footer-icon center" onClick={() => navigate("/post")}>➕</div>
-        <div className="footer-icon" onClick={() => navigate("/reels")}>🎞️</div>
-        <div className="footer-icon" onClick={() => navigate("/perfil")}>👤</div>
+      {/* FOOTER */}
+      <footer className="perfil-footer">
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
       </footer>
     </div>
   );
 };
 
 export default Home;
+
