@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import Register from "./components/Register";
@@ -7,6 +7,7 @@ import Post from "./components/Post";
 import Reels from "./components/Reels";
 import Home from "./components/Home";
 import Perfil from "./components/Perfil";
+import PerfilExterno from "./components/PerfilExterno"; // 🔹 nuevo import
 import Search from "./components/Search";
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path="/home" element={<Home />} />
         <Route path="/perfil" element={<Perfil />} />
+        <Route path="/perfil/:id" element={<PerfilExterno />} /> {/* 🔹 ruta nueva */}
         <Route path="/post" element={<Post />} />
         <Route path="/search" element={<Search />} />
         <Route path="/reels" element={<Reels />} />
@@ -25,6 +27,7 @@ function App() {
 }
 
 export default App;
+
 
 
 

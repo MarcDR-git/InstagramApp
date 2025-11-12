@@ -82,16 +82,12 @@ router.post("/login", async (req, res) => {
 router.get("/search", async (req, res) => {
   const { query } = req.query;
 
-  console.log("🔍 Buscando usuarios con query:", query);
-
-  if (!query || query.trim() === "") {
-    return res.json([]);
-  }
+  if (!query || query.trim() === "") return res.json([]);
 
   try {
     const users = await User.find(
       { username: { $regex: query, $options: "i" } },
-      { username: 1, email: 1 }
+      { username: 1, email: 1, name: 1, profileImage: 1 } // 🔹 campos extra
     ).limit(10);
 
     res.json(users);
@@ -191,30 +187,63 @@ router.get("/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    // buscamos usuario y poblamos seguidores y seguidos
     const user = await User.findById(id)
-      .populate("followers", "username email")
-      .populate("following", "username email");
+      .populate("followers", "username email profileImage")
+      .populate("following", "username email profileImage");
 
-    if (!user) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
+    if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
 
-    // devolvemos datos limpios para el frontend
     res.json({
       id: user._id,
       username: user.username,
       email: user.email,
+      name: user.name,
+      description: user.description,
+      profileImage: user.profileImage,
       followersCount: user.followers.length,
       followingCount: user.following.length,
       followers: user.followers,
-      following: user.following
+      following: user.following,
     });
   } catch (err) {
     console.error("Error al obtener usuario:", err);
     res.status(500).json({ message: "Error al obtener usuario" });
   }
 });
+
+// ✅ Actualizar perfil del usuario
+router.put("/:id", async (req, res) => {
+  const { id } = req.params;
+  const { name, description, profileImage } = req.body;
+
+  try {
+    const user = await User.findByIdAndUpdate(
+      id,
+      { name, description, profileImage },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+
+    res.json({
+      message: "Perfil actualizado correctamente",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        name: user.name,
+        description: user.description,
+        profileImage: user.profileImage,
+      },
+    });
+  } catch (err) {
+    console.error("Error al actualizar perfil:", err);
+    res.status(500).json({ message: "Error al actualizar perfil" });
+  }
+});
+
 
 
 module.exports = router;

@@ -151,11 +151,23 @@ const handleLogout = () => {
             return (
               <div className="post-card" key={post._id}>
                 <div className="post-header">
-                  <div className="user-avatar">
-                    {post.user_id?.username?.charAt(0).toUpperCase() || "?"}
+                <div className="user-avatar">
+  {post.user_id?.profileImage ? (
+    <img
+      src={post.user_id.profileImage}
+      alt={post.user_id.username}
+      className="avatar-img"
+    />
+  ) : (
+    <div className="avatar-fallback">
+      {post.user_id?.username?.charAt(0).toUpperCase() || "?"}
+    </div>
+  )}
+</div>
+<div className="user-name">
+  {post.user_id?.name || post.user_id?.username || "usuario"}
+</div>
                   </div>
-                  <div className="user-name">@{post.user_id?.username || "usuario"}</div>
-                </div>
 
                 <div className="img-wrapper">
                   {/* Carrusel */}

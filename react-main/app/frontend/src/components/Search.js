@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-
+import { Link } from "react-router-dom";
 import "./cssSearch.css";
 import "./general.css";
 
@@ -11,17 +10,17 @@ function Search({ setPage }) {
 
   const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
-  // Obtener usuario actual desde localStorage
+  // Usuario actual
   const storedUser = JSON.parse(localStorage.getItem("user"));
   const currentUserId = storedUser?.id || storedUser?._id;
 
-  // Limpiar resultados cuando se cambia el tipo de búsqueda
+  // Limpiar resultados al cambiar tipo de búsqueda
   useEffect(() => {
     setResults([]);
     setQuery("");
   }, [searchType]);
 
-  // Lógica de búsqueda
+  // Buscar resultados
   useEffect(() => {
     if (!query.trim() && searchType !== "following") {
       setResults([]);
@@ -121,7 +120,7 @@ function Search({ setPage }) {
         )}
       </header>
 
-      {/* 🔹 TOGGLE SEPARADO */}
+      {/* 🔹 TOGGLE DE OPCIONES */}
       <div className="toggle-container">
         <div className="toggle-group">
           <button
@@ -176,11 +175,20 @@ function Search({ setPage }) {
               results.map((item) =>
                 searchType === "users" || searchType === "following" ? (
                   <div key={item._id} className="reciente-item">
-                    <div className="reciente-foto"></div>
-                    <div className="reciente-info">
-                      <span className="usuario">@{item.username}</span>
-                      <span className="nombre">{item.name || item.email}</span>
-                    </div>
+                    <Link
+                      to={`/perfil/${item._id}`} // 🔹 Enlace al PerfilExterno
+                      className="reciente-info-link"
+                      style={{ textDecoration: "none", color: "inherit", flex: 1 }}
+                    >
+<img
+  src={item.profileImage || "/avatars/avatar1.png"}
+  alt={item.username}
+  className="reciente-foto"
+/>                      <div className="reciente-info">
+                        <span className="usuario">@{item.username}</span>
+                        <span className="nombre">{item.name || item.email}</span>
+                      </div>
+                    </Link>
                     {item._id !== currentUserId && (
                       <button
                         className="seguir-btn"
