@@ -6,12 +6,26 @@ import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
+const avatarOptions = [
+  "/avatars/avatar1.png",
+  "/avatars/avatar2.png",
+  "/avatars/avatar3.png",
+  "/avatars/avatar4.png",
+  "/avatars/avatar5.png",
+];
+
 const Perfil = () => {
   const [posts, setPosts] = useState([]);
   const [user, setUser] = useState(null);
   const [followersCount, setFollowersCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
-  const [activeTab, setActiveTab] = useState("publicaciones"); // "publicaciones" o "etiquetas"
+  const [activeTab, setActiveTab] = useState("publicaciones");
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editData, setEditData] = useState({
+    name: "",
+    description: "",
+    profileImage: "",
+  });
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -21,9 +35,8 @@ const Perfil = () => {
       return;
     }
     setUser(storedUser);
-
-    fetchUserData(storedUser.id || storedUser._id);
-    fetchPosts(storedUser.id || storedUser._id, "publicaciones");
+    fetchUserData(storedUser.id);
+    fetchPosts(storedUser.id, "publicaciones");
   }, []);
 
   const fetchUserData = async (userId) => {
@@ -33,6 +46,11 @@ const Perfil = () => {
       if (data && data.followers) {
         setFollowersCount(data.followers.length);
         setFollowingCount(data.followingCount || 0);
+        setEditData({
+          name: data.name || "",
+          description: data.description || "",
+          profileImage: data.profileImage || avatarOptions[0],
+        });
       }
     } catch (error) {
       console.error("Error al cargar datos del usuario:", error);
@@ -57,27 +75,32 @@ const Perfil = () => {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    if (user) fetchPosts(user.id || user._id, tab);
+    if (user) fetchPosts(user.id, tab);
   };
 
-  const handleDelete = async (postId) => {
-    if (!window.confirm("¿Seguro que quieres eliminar este post?")) return;
+  const handleEditClick = () => {
+    setShowEditModal(true);
+  };
 
+  const handleSave = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/posts/${postId}`, {
-        method: "DELETE",
+      const res = await fetch(`${API_URL}/api/users/${user.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editData),
       });
-      const data = await res.json();
 
+      const data = await res.json();
       if (res.ok) {
-        alert("Post eliminado ✅");
-        setPosts(posts.filter((p) => p._id !== postId));
+        alert("Perfil actualizado correctamente");
+        setUser((prev) => ({ ...prev, ...editData }));
+        localStorage.setItem("user", JSON.stringify({ ...user, ...editData }));
+        setShowEditModal(false);
       } else {
-        alert(data.message || "Error al eliminar el post");
+        alert(data.message || "Error al actualizar perfil");
       }
-    } catch (err) {
-      console.error(err);
-      alert("Error al eliminar el post");
+    } catch (error) {
+      console.error("Error al guardar cambios:", error);
     }
   };
 
@@ -85,23 +108,27 @@ const Perfil = () => {
 
   return (
     <div className="perfil-container">
-      {/* HEADER */}
       <header className="perfil-header">
         <div className="app-navbar">
-          <div className="home-button">
-            <span>HOME</span>
-          </div>
-          <div className="settings-icon">⚙️</div>
+          <div className="home-button"><span>HOME</span></div>
+          <div className="settings-icon" onClick={handleEditClick}>⚙️</div>
         </div>
 
         <div className="header-top">
           <div className="foto-perfil-wrapper">
-            <div className="foto-perfil">FOTO</div>
+            <div
+              className="foto-perfil"
+              style={{
+                backgroundImage: `url(${editData.profileImage})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+            ></div>
           </div>
 
           <div className="datos-usuario">
             <h2 className="nombre-usuario">@{user.username}</h2>
-            <span className="nombre-texto">{user.email}</span>
+            <span className="nombre-texto">{editData.name || user.email}</span>
 
             <div className="contadores-grid">
               <div className="contador-item">
@@ -119,31 +146,11 @@ const Perfil = () => {
             </div>
 
             <p className="descripcion-texto">
-              Esto es una versión beta, es una descripción.
+              {editData.description || "Sin descripción aún."}
             </p>
           </div>
         </div>
       </header>
-
-      {/* DESTACADAS */}
-      <section className="destacadas-scroll">
-        <div className="destacada-item">
-          <div className="destacada-circulo">+</div>
-          <span>Añadir</span>
-        </div>
-        <div className="destacada-item">
-          <div className="destacada-circulo"></div>
-          <span>Viajes</span>
-        </div>
-        <div className="destacada-item">
-          <div className="destacada-circulo"></div>
-          <span>Diseño</span>
-        </div>
-        <div className="destacada-item">
-          <div className="destacada-circulo"></div>
-          <span>Vida</span>
-        </div>
-      </section>
 
       {/* TABS */}
       <nav className="perfil-tabs">
@@ -159,42 +166,13 @@ const Perfil = () => {
         >
           Etiquetas
         </button>
-        <div className="tab-indicator"></div>
       </nav>
 
       {/* GRILLA DE POSTS */}
       <section className="perfil-grid">
         {posts.length > 0 ? (
-          posts.map((post, index) => (
-            <div
-              key={post._id}
-              className="post-item"
-              style={{ "--delay": `${0.1 * (index + 1)}s`, position: "relative" }}
-            >
-              {/* Botón X solo si es tu publicación */}
-              {activeTab === "publicaciones" && (
-                <button
-                  onClick={() => handleDelete(post._id)}
-                  style={{
-                    position: "absolute",
-                    top: "5px",
-                    right: "5px",
-                    background: "rgba(255,0,0,0.8)",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "50%",
-                    width: "20px",
-                    height: "20px",
-                    cursor: "pointer",
-                    fontWeight: "bold",
-                    zIndex: 10,
-                  }}
-                  title="Eliminar post"
-                >
-                 
-                </button>
-              )}
-
+          posts.map((post) => (
+            <div key={post._id} className="post-item">
               <img
                 src={
                   post.imagenes && post.imagenes.length > 0
@@ -207,11 +185,7 @@ const Perfil = () => {
             </div>
           ))
         ) : (
-          <p className="sin-posts">
-            {activeTab === "publicaciones"
-              ? "No hay publicaciones aún"
-              : "No estás etiquetado en ningún post"}
-          </p>
+          <p className="sin-posts">No hay publicaciones aún</p>
         )}
       </section>
 
@@ -223,6 +197,54 @@ const Perfil = () => {
         <Link to="/reels" className="footer-icon">🎞️</Link>
         <Link to="/perfil" className="footer-icon">👤</Link>
       </footer>
+
+      {/* MODAL DE EDICIÓN */}
+      {showEditModal && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h2>Editar perfil</h2>
+
+            <label>Nombre:</label>
+            <input
+              type="text"
+              value={editData.name}
+              onChange={(e) =>
+                setEditData((prev) => ({ ...prev, name: e.target.value }))
+              }
+            />
+
+            <label>Descripción:</label>
+            <textarea
+              value={editData.description}
+              onChange={(e) =>
+                setEditData((prev) => ({ ...prev, description: e.target.value }))
+              }
+            />
+
+            <label>Foto de perfil:</label>
+            <div className="avatar-options">
+              {avatarOptions.map((img) => (
+                <img
+                  key={img}
+                  src={img}
+                  alt="avatar"
+                  className={`avatar-img ${
+                    editData.profileImage === img ? "selected" : ""
+                  }`}
+                  onClick={() =>
+                    setEditData((prev) => ({ ...prev, profileImage: img }))
+                  }
+                />
+              ))}
+            </div>
+
+            <div className="modal-buttons">
+              <button onClick={() => setShowEditModal(false)}>Cancelar</button>
+              <button onClick={handleSave}>Guardar</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

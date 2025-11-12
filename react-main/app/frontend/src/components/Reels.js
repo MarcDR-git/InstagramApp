@@ -186,13 +186,13 @@ export default function Reels() {
                 </div>
 
                 <div className="comment-list">
-                  {(comments[post._id] || []).map((c, i) => (
-                    <p key={i} className="comment-item">
-                      💬 <b>@{c.user_id?.username || (c.user_id && c.user_id.username) || "usuario"}:</b>{" "}
-                      {c.texto || c.text || ""}
-                    </p>
-                  ))}
-                </div>
+  {(comments[post._id] || []).map((c, i) => (
+    <p key={i} className="comment-item">
+      💬 <b>@{c.user_id?.name || c.user_id?.username || "usuario"}:</b>{" "}
+      {c.texto || c.text || ""}
+    </p>
+  ))}
+</div>
               </div>
             )}
           </div>

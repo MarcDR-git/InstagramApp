@@ -8,6 +8,10 @@ const userSchema = new mongoose.Schema({
   salt: { type: String, required: true },
   data_registre: { type: Date, default: Date.now },
 
+  name: { type: String, default: "" },
+  description: { type: String, default: "" },
+  profileImage: { type: String, default: "/avatars/avatar1.png" },
+
   followers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   following: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 });

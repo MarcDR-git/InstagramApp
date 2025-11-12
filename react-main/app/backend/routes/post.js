@@ -67,12 +67,16 @@ router.get("/tagged/:userId", async (req, res) => {
 // GET all posts
 router.get('/', async (req, res) => {
   try {
-    const posts = await Post.find().populate('user_id', 'username email');
+    const posts = await Post.find()
+      .populate('user_id', 'username email name profileImage') // info del dueño del post
+      .populate('comentarios.user_id', 'username name profileImage') // info de los que comentan
+
     res.json(posts);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
+
 
 // GET post by id
 router.get('/:id', async (req, res) => {
@@ -194,9 +198,7 @@ router.post('/:postId/like', async (req, res) => {
 router.post('/:postId/comentarios', async (req, res) => {
   try {
     const { user_id, texto } = req.body;
-    if (!user_id || !texto) {
-      return res.status(400).json({ message: 'Faltan campos obligatorios (user_id, texto)' });
-    }
+    if (!user_id || !texto) return res.status(400).json({ message: 'Faltan campos obligatorios' });
 
     const post = await Post.findById(req.params.postId);
     if (!post) return res.status(404).json({ message: 'Post no encontrado' });
@@ -204,8 +206,12 @@ router.post('/:postId/comentarios', async (req, res) => {
     post.comentarios.push({ user_id, texto });
     await post.save();
 
+    // Populate los comentarios para devolverlos ya con nombre real
+    await post.populate('comentarios.user_id', 'username name profileImage');
+
     res.status(201).json({ message: 'Comentario añadido', comentarios: post.comentarios });
   } catch (err) {
     res.status(500).json({ message: 'Error al añadir comentario', error: err.message });
   }
 });
+
