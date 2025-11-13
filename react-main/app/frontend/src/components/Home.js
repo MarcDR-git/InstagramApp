@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-
 import "./cssHome.css";
 import './general.css';
 
@@ -12,13 +11,12 @@ const Home = () => {
   const [likes, setLikes] = useState({});
   const [carouselIndex, setCarouselIndex] = useState({});
   const heartsRef = useRef({});
-  // 🔹 Función logout
-const handleLogout = () => {
-  localStorage.removeItem('user'); // eliminar usuario del localStorage
-  window.location.href = '/';  // redirigir a login
-};
 
-  // 🔹 Cargar usuario y posts
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    window.location.href = '/';
+  };
+
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
@@ -34,7 +32,6 @@ const handleLogout = () => {
         const data = await res.json();
         setPosts(data);
 
-        // Inicializa índice del carrusel a 0 para cada post
         const initialIndex = {};
         data.forEach((p) => { initialIndex[p._id] = 0; });
         setCarouselIndex(initialIndex);
@@ -46,7 +43,6 @@ const handleLogout = () => {
     fetchPosts();
   }, []);
 
-  // ❤️ Toggle Like
   const toggleLike = async (postId) => {
     if (!user) return;
 
@@ -82,7 +78,6 @@ const handleLogout = () => {
     }
   };
 
-  // 💫 Efecto de corazón al doble click
   const handleDoubleClick = (id) => {
     const heart = heartsRef.current[id];
     if (!heart) return;
@@ -91,7 +86,6 @@ const handleLogout = () => {
     setTimeout(() => heart.classList.remove("show"), 800);
   };
 
-  // 🚀 Carrusel de imágenes
   const prevImage = (postId) => {
     setCarouselIndex((prev) => {
       const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
@@ -114,32 +108,25 @@ const handleLogout = () => {
 
   return (
     <div className="app-container">
-      {/* HEADER */}
       <div className="header-placeholder">
         <h1>Instagram</h1>
-        <div className="header-placeholder">
-          
-  <h1>Instagram</h1>
-  <button
-    className="btn-neon logout-btn"
-    onClick={handleLogout}
-    style={{ 
-      flex: "left",
-      fontSize: "0.8rem",      
-      padding: "2px 4px",      
-      marginLeft: "20px",
-      minWidth: "auto",         
-      width: "auto",            
-      height: "24px"            
-    }}
-  >
-    Logout
-  </button>
-</div>
-
+        <button
+          className="btn-neon logout-btn"
+          onClick={handleLogout}
+          style={{ 
+            flex: "left",
+            fontSize: "0.8rem",      
+            padding: "2px 4px",      
+            marginLeft: "20px",
+            minWidth: "auto",         
+            width: "auto",            
+            height: "24px"            
+          }}
+        >
+          Logout
+        </button>
       </div>
 
-      {/* FEED */}
       <div className="feed-container">
         {posts.length > 0 ? (
           posts.map((post) => {
@@ -151,26 +138,39 @@ const handleLogout = () => {
             return (
               <div className="post-card" key={post._id}>
                 <div className="post-header">
-                <div className="user-avatar">
-  {post.user_id?.profileImage ? (
-    <img
-      src={post.user_id.profileImage}
-      alt={post.user_id.username}
-      className="avatar-img"
-    />
-  ) : (
-    <div className="avatar-fallback">
-      {post.user_id?.username?.charAt(0).toUpperCase() || "?"}
-    </div>
-  )}
-</div>
-<div className="user-name">
-  {post.user_id?.name || post.user_id?.username || "usuario"}
-</div>
+                  <div className="user-avatar">
+                    {post.user_id?.profileImage ? (
+                      <img
+                        src={post.user_id.profileImage}
+                        alt={post.user_id.username}
+                        className="avatar-img"
+                      />
+                    ) : (
+                      <div className="avatar-fallback">
+                        {post.user_id?.username?.charAt(0).toUpperCase() || "?"}
+                      </div>
+                    )}
                   </div>
+                  <div className="user-name-location">
+                    <div className="user-name">
+                      {post.user_id?.name || post.user_id?.username || "usuario"}
+                    </div>
+                    {post.ubicacion && (
+                      <div className="post-location">
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(post.ubicacion)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ fontSize: "0.8rem", color: "#00f", textDecoration: "underline" }}
+                        >
+                          📍 {post.ubicacion}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 <div className="img-wrapper">
-                  {/* Carrusel */}
                   <div className="carousel-wrapper">
                     <img
                       className="post-img"
@@ -180,10 +180,8 @@ const handleLogout = () => {
                     />
                   </div>
                   {images.length > 1 && (
-                      <>
-                        <button className="carousel-btn right" onClick={() => nextImage(post._id)}>▶️</button>
-                      </>
-                    )}
+                    <button className="carousel-btn right" onClick={() => nextImage(post._id)}>▶️</button>
+                  )}
                   <div
                     className="heart-overlay"
                     ref={(el) => (heartsRef.current[post._id] = el)}
@@ -200,6 +198,7 @@ const handleLogout = () => {
                     ))}
                   </div>
                 )}
+
                 <div className="post-footer">
                   <button
                     className={`like-button ${post.likes?.includes(user.id) ? "liked" : ""}`}
@@ -217,7 +216,6 @@ const handleLogout = () => {
         )}
       </div>
 
-      {/* FOOTER */}
       <footer className="perfil-footer">
         <Link to="/home" className="footer-icon">🏠</Link>
         <Link to="/search" className="footer-icon">🔍</Link>
@@ -230,3 +228,4 @@ const handleLogout = () => {
 };
 
 export default Home;
+

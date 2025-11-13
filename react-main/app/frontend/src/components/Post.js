@@ -38,7 +38,6 @@ function Post() {
     }
   }, []);
 
-  // Selección de imágenes
   const handleSelect = (img) => {
     if (!selectedImages.includes(img)) {
       const newSelected = [...selectedImages, img];
@@ -69,7 +68,6 @@ function Post() {
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  // Crear post
   const handleSubmit = async () => {
     setError("");
     setSuccess("");
@@ -93,15 +91,13 @@ function Post() {
           contenido: formData.contenido,
           user_id: userId,
           imagenes: formData.imagenesForm.length > 0 ? formData.imagenesForm : null,
-          hashtags: formData.hashtags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter(Boolean),
-          ubicacion: formData.ubicacion || null,
-          etiquetas: formData.etiquetar
-            .split(",")
-            .map((u) => u.trim())
-            .filter(Boolean),
+          hashtags: typeof formData.hashtags === "string" 
+            ? formData.hashtags.split(",").map((tag) => tag.trim()).filter(Boolean)
+            : [],
+          ubicacion: formData.ubicacion ? formData.ubicacion.trim() : null,
+          etiquetas: typeof formData.etiquetar === "string" 
+            ? formData.etiquetar.split(",").map((u) => u.trim()).filter(Boolean)
+            : [],
         }),
       });
 
@@ -126,7 +122,6 @@ function Post() {
     }
   };
 
-  // Buscar usuarios
   const handleUserSearch = async () => {
     if (!userQuery.trim()) {
       setSearchResults([]);
@@ -148,7 +143,6 @@ function Post() {
     <div className="post-container neon-card">
       <h2 className="post-title">Nueva Publicación</h2>
 
-      {/* Subir fotos */}
       <div className="upload-section">
         <label htmlFor="upload-photo" className="btn-neon">
           Subir foto
@@ -168,7 +162,6 @@ function Post() {
         )}
       </div>
 
-      {/* Galería */}
       {images.length > 0 && (
         <div className="grid-gallery">
           {images.map((img, index) => (
@@ -188,7 +181,6 @@ function Post() {
         </div>
       )}
 
-      {/* Lista de imágenes seleccionadas */}
       {formData.imagenesForm.length > 0 && (
         <div className="selected-images-list">
           <h4>Imágenes seleccionadas ({formData.imagenesForm.length}):</h4>
@@ -200,7 +192,6 @@ function Post() {
         </div>
       )}
 
-      {/* Formulario */}
       <div className="post-form">
         <label>Título</label>
         <input name="titulo" value={formData.titulo} onChange={handleChange} />
@@ -214,10 +205,9 @@ function Post() {
         <label>Ubicación</label>
         <input name="ubicacion" value={formData.ubicacion} onChange={handleChange} />
 
-        <label>Etiquetar usuarios (usa el buscador)</label>
+        <label>Etiquetar usuarios</label>
         <input name="etiquetar" value={formData.etiquetar} onChange={handleChange} />
 
-        {/* Buscador de usuarios */}
         <div className="user-search" style={{ marginTop: "10px" }}>
           <label>Buscador de usuario</label>
           <input
@@ -239,28 +229,23 @@ function Post() {
             <ul className="search-results">
               {searchResults.map((user) => (
                 <li
-                key={user._id}
-                onClick={() => {
-                  const currentTags = formData.etiquetar
-                    .split(",")
-                    .map(u => u.trim())
-                    .filter(Boolean);
-                  if (!currentTags.includes(user._id)) {
-                    const newTags = [...currentTags, user._id].join(", ");
-                    setFormData(prev => ({ ...prev, etiquetar: newTags }));
-                  }
-                }}
-                style={{ cursor: "pointer" }}
-              >
-                <strong>{user.username}</strong> — {user._id}
-              </li>
-              
+                  key={user._id}
+                  onClick={() => {
+                    const currentTags = formData.etiquetar
+                      .split(",")
+                      .map((u) => u.trim())
+                      .filter(Boolean);
+                    if (!currentTags.includes(user._id)) {
+                      const newTags = [...currentTags, user._id].join(", ");
+                      setFormData(prev => ({ ...prev, etiquetar: newTags }));
+                    }
+                  }}
+                  style={{ cursor: "pointer" }}
+                >
+                  <strong>{user.username}</strong> — {user._id}
+                </li>
               ))}
             </ul>
-          )}
-
-          {showResults && searchResults.length === 0 && (
-            <div>No se encontraron usuarios</div>
           )}
         </div>
 
@@ -276,3 +261,5 @@ function Post() {
 }
 
 export default Post;
+
+
