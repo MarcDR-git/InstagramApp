@@ -1,10 +1,10 @@
-const express = require("express");
+// routes/users.js
+import express from "express";
+import User from "../models/User.js";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
+
 const router = express.Router();
-const User = require("../models/User");
-const crypto = require("crypto");
-const jwt = require("jsonwebtoken");
-
-
 
 // 📍 Registro
 router.post("/", async (req, res) => {
@@ -77,17 +77,26 @@ router.post("/login", async (req, res) => {
     res.status(500).json({ message: "Error del servidor" });
   }
 });
+// GET all users
+router.get('/', async (req, res) => {
+  try {
+    const users = await User.find({}, 'username email name profileImage'); // solo campos esenciales
+    res.json(users);
+  } catch (err) {
+    console.error("Error al obtener todos los usuarios:", err);
+    res.status(500).json({ message: "Error al obtener todos los usuarios" });
+  }
+});
 
-// ✅ Nueva ruta: Buscar usuarios
+// ✅ Buscar usuarios
 router.get("/search", async (req, res) => {
   const { query } = req.query;
-
   if (!query || query.trim() === "") return res.json([]);
 
   try {
     const users = await User.find(
       { username: { $regex: query, $options: "i" } },
-      { username: 1, email: 1, name: 1, profileImage: 1 } // 🔹 campos extra
+      { username: 1, email: 1, name: 1, profileImage: 1 }
     ).limit(10);
 
     res.json(users);
@@ -97,79 +106,52 @@ router.get("/search", async (req, res) => {
   }
 });
 
-// ✅ Nueva ruta alternativa: obtener usuarios que sigue un usuario usando query param
-// GET /api/users/following?userId=<id>
+// ✅ Obtener usuarios seguidos
 router.get("/following", async (req, res) => {
   const { userId } = req.query;
-
-  if (!userId) {
-    return res.status(400).json({ message: "Falta el parámetro userId" });
-  }
+  if (!userId) return res.status(400).json({ message: "Falta el parámetro userId" });
 
   try {
     const user = await User.findById(userId).populate("following", "username email");
-
-    if (!user) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
-
-    // devolvemos la lista 'following' poblada
+    if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
     res.json(user.following);
   } catch (err) {
-    console.error("Error al obtener usuarios seguidos (following):", err);
+    console.error(err);
     res.status(500).json({ message: "Error al obtener usuarios seguidos" });
   }
 });
 
-// ✅ Obtener la lista de usuarios que sigue un usuario
 router.get("/:id/following", async (req, res) => {
   const { id } = req.params;
-
   try {
-    // populate para traer los datos de los usuarios seguidos
     const user = await User.findById(id).populate("following", "username email");
-
-    if (!user) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
-
+    if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
     res.json(user.following);
   } catch (err) {
-    console.error("Error al obtener usuarios seguidos:", err);
+    console.error(err);
     res.status(500).json({ message: "Error al obtener usuarios seguidos" });
   }
 });
 
-// ✅ Seguir / dejar de seguir a un usuario
+// ✅ Seguir / dejar de seguir
 router.post("/:id/follow", async (req, res) => {
-  const { id } = req.params; // usuario a seguir
-  const { userId } = req.body; // usuario que realiza la acción
-
+  const { id } = req.params;
+  const { userId } = req.body;
   if (!userId) return res.status(400).json({ message: "Falta el ID del usuario que sigue" });
 
   try {
     const userToFollow = await User.findById(id);
     const currentUser = await User.findById(userId);
-
-    if (!userToFollow || !currentUser) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
+    if (!userToFollow || !currentUser) return res.status(404).json({ message: "Usuario no encontrado" });
 
     const alreadyFollowing = userToFollow.followers.includes(userId);
-
     if (alreadyFollowing) {
-      // 👇 Si ya lo sigue, se elimina de seguidores y seguidos
-      userToFollow.followers = userToFollow.followers.filter(
-        (followerId) => followerId.toString() !== userId
-      );
-      currentUser.following = currentUser.following.filter(
-        (followingId) => followingId.toString() !== id
-      );
+      userToFollow.followers = userToFollow.followers.filter(f => f.toString() !== userId);
+      currentUser.following = currentUser.following.filter(f => f.toString() !== id);
       await userToFollow.save();
       await currentUser.save();
       return res.json({ message: "Dejaste de seguir a este usuario", following: false });
     } else {
-      // 👇 Si no lo sigue, se agrega a ambos arrays
       userToFollow.followers.push(userId);
       currentUser.following.push(id);
       await userToFollow.save();
@@ -177,15 +159,14 @@ router.post("/:id/follow", async (req, res) => {
       return res.json({ message: "Ahora sigues a este usuario", following: true });
     }
   } catch (err) {
-    console.error("Error al seguir usuario:", err);
+    console.error(err);
     res.status(500).json({ message: "Error al seguir usuario" });
   }
 });
 
-// ✅ Obtener perfil de un usuario (para el Perfil.js)
+// ✅ Obtener perfil
 router.get("/:id", async (req, res) => {
   const { id } = req.params;
-
   try {
     const user = await User.findById(id)
       .populate("followers", "username email profileImage")
@@ -206,12 +187,12 @@ router.get("/:id", async (req, res) => {
       following: user.following,
     });
   } catch (err) {
-    console.error("Error al obtener usuario:", err);
+    console.error(err);
     res.status(500).json({ message: "Error al obtener usuario" });
   }
 });
 
-// ✅ Actualizar perfil del usuario
+// ✅ Actualizar perfil
 router.put("/:id", async (req, res) => {
   const { id } = req.params;
   const { name, description, profileImage } = req.body;
@@ -223,9 +204,7 @@ router.put("/:id", async (req, res) => {
       { new: true }
     );
 
-    if (!user) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
+    if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
 
     res.json({
       message: "Perfil actualizado correctamente",
@@ -239,11 +218,9 @@ router.put("/:id", async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("Error al actualizar perfil:", err);
+    console.error(err);
     res.status(500).json({ message: "Error al actualizar perfil" });
   }
 });
 
-
-
-module.exports = router;
+export default router; // ✅ export default para ESM

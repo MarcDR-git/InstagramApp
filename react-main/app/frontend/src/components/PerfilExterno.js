@@ -50,6 +50,10 @@ const PerfilExterno = () => {
     }
   };
 
+const handlePostClick = (postId) => {
+  navigate(`/unicreel/${postId}`);
+};
+
   if (!user) return <p>Cargando perfil...</p>;
 
   return (
@@ -109,18 +113,15 @@ const PerfilExterno = () => {
       {/* GRILLA DE POSTS */}
       <section className="perfil-grid">
         {posts.length > 0 ? (
-          posts.map((post, index) => (
+          posts.map((post) => (
             <div
               key={post._id}
               className="post-item"
-              style={{ "--delay": `${0.1 * (index + 1)}s` }}
+              onClick={() => handlePostClick(post._id)}
+              style={{ cursor: "pointer" }}
             >
               <img
-                src={
-                  post.imagenes && post.imagenes.length > 0
-                    ? post.imagenes[0]
-                    : "https://via.placeholder.com/300"
-                }
+                src={post.imagenes && post.imagenes.length > 0 ? post.imagenes[0] : "https://via.placeholder.com/300"}
                 alt={post.titulo}
                 className="post-img"
               />

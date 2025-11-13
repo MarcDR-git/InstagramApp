@@ -1,278 +1,224 @@
 import React, { useState, useEffect } from "react";
-import "./cssPost.css";
+import { Link } from "react-router-dom";
+import "./cssSearch.css";
 import "./general.css";
 
-function Post() {
-  const [selectedImages, setSelectedImages] = useState([]);
-  const [images, setImages] = useState([
-    "/registerbackground.jpeg",
-    "https://picsum.photos/id/1015/400/400",
-    "https://picsum.photos/id/1016/400/400",
-    "https://picsum.photos/id/1021/400/400",
-  ]);
-
-  const [formData, setFormData] = useState({
-    titulo: "",
-    contenido: "",
-    hashtags: "",
-    ubicacion: "",
-    etiquetar: "",
-    imagenesForm: [],
-  });
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [userId, setUserId] = useState(null);
-
-  const [userQuery, setUserQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [showResults, setShowResults] = useState(false);
+function Search({ setPage }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [searchType, setSearchType] = useState("users"); // "users" | "posts" | "hashtags" | "following"
+  const [lastSearch, setLastSearch] = useState("");
 
   const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
+  const storedUser = JSON.parse(localStorage.getItem("user"));
+  const currentUserId = storedUser?.id || storedUser?._id;
+
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      setUserId(user.id || user._id);
-    }
-  }, []);
+    setResults([]);
+    setQuery("");
+  }, [searchType]);
 
-  // Selección de imágenes
-  const handleSelect = (img) => {
-    if (!selectedImages.includes(img)) {
-      const newSelected = [...selectedImages, img];
-      setSelectedImages(newSelected);
-      setFormData((prev) => ({ ...prev, imagenesForm: newSelected }));
-    }
-  };
-
-  const handleUpload = (e) => {
-    const files = Array.from(e.target.files);
-    const newImages = files
-      .map((file) => URL.createObjectURL(file))
-      .slice(0, 9 - images.length);
-
-    if (newImages.length === 0) return;
-
-    setImages((prev) => [...prev, ...newImages]);
-    const newSelected = [...selectedImages, ...newImages];
-    setSelectedImages(newSelected);
-    setFormData((prev) => ({ ...prev, imagenesForm: newSelected }));
-  };
-
-  const handleClearImages = () => {
-    setSelectedImages([]);
-    setFormData((prev) => ({ ...prev, imagenesForm: [] }));
-  };
-
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
-  // Crear post
-  const handleSubmit = async () => {
-    setError("");
-    setSuccess("");
-
-    if (!formData.titulo || !formData.contenido) {
-      setError("Título y contenido son obligatorios");
+  // Buscar resultados normales o con query
+  useEffect(() => {
+    if (!query.trim() && searchType !== "following") {
+      setResults([]);
       return;
     }
 
-    if (!userId) {
-      setError("No se ha detectado un usuario logueado. Inicia sesión nuevamente.");
-      return;
-    }
+    const fetchResults = async () => {
+      try {
+        let endpoint = "";
 
+        if (searchType === "users") {
+          endpoint = `${API_URL}/api/users/search?query=${encodeURIComponent(query)}`;
+        } else if (searchType === "posts") {
+          endpoint = `${API_URL}/api/posts/search?query=${encodeURIComponent(query)}`;
+        } else if (searchType === "hashtags") {
+          endpoint = `${API_URL}/api/posts/searchByHashtag?hashtag=${encodeURIComponent(query.replace("#", ""))}`;
+        } else if (searchType === "following") {
+          if (!currentUserId) return setResults([]);
+          endpoint = `${API_URL}/api/users/following?userId=${currentUserId}`;
+        }
+
+        if (!endpoint) return;
+
+        const response = await fetch(endpoint);
+        const data = await response.json();
+
+        if (searchType !== "following" && query.trim() !== "") {
+          setLastSearch(query);
+          localStorage.setItem(`lastSearch_${searchType}`, query);
+        }
+
+        if (searchType === "users" || searchType === "following") {
+          const followingRes = await fetch(`${API_URL}/api/users/following?userId=${currentUserId}`);
+          const followingData = await followingRes.json();
+          const followingIds = followingData.map(u => u._id);
+          const processed = data.map(u => ({
+            ...u,
+            isFollowing: followingIds.includes(u._id),
+          }));
+          setResults(processed);
+        } else {
+          setResults(data);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    const delay = setTimeout(fetchResults, 400);
+    return () => clearTimeout(delay);
+  }, [query, searchType, currentUserId, API_URL]);
+
+  const handleFollow = async (targetUserId) => {
     try {
-      const response = await fetch(`${API_URL}/api/posts`, {
+      if (!currentUserId) return;
+      const response = await fetch(`${API_URL}/api/users/${targetUserId}/follow`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          titulo: formData.titulo,
-          contenido: formData.contenido,
-          user_id: userId,
-          imagenes: formData.imagenesForm.length > 0 ? formData.imagenesForm : null,
-          hashtags: formData.hashtags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter(Boolean),
-          ubicacion: formData.ubicacion || null,
-          etiquetas: formData.etiquetar
-            .split(",")
-            .map((u) => u.trim())
-            .filter(Boolean),
-        }),
+        body: JSON.stringify({ userId: currentUserId }),
       });
-
       const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Error al crear el post");
-      } else {
-        setSuccess("✅ Post creado correctamente");
-        setFormData({
-          titulo: "",
-          contenido: "",
-          hashtags: "",
-          ubicacion: "",
-          etiquetar: "",
-          imagenesForm: [],
-        });
-        setSelectedImages([]);
-      }
-    } catch (err) {
-      setError("Error real: " + err.message);
+      setResults((prev) =>
+        prev.map((u) => u._id === targetUserId ? { ...u, isFollowing: data.following } : u)
+      );
+    } catch (error) {
+      console.error(error);
     }
   };
 
-  // Buscar usuarios
-  const handleUserSearch = async () => {
-    if (!userQuery.trim()) {
-      setSearchResults([]);
-      setShowResults(false);
-      return;
-    }
-
+  // Mostrar todos
+  const handleShowAll = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/users/search?query=${userQuery}`);
-      const data = await res.json();
-      setSearchResults(data);
-      setShowResults(true);
-    } catch (err) {
-      console.error("Error buscando usuarios:", err);
+      let endpoint = "";
+      if (searchType === "users") endpoint = `${API_URL}/api/users/`;
+      else if (searchType === "posts" || searchType === "hashtags") endpoint = `${API_URL}/api/posts/`;
+      else return;
+
+      const response = await fetch(endpoint);
+      let data = await response.json();
+
+      // Para users, marcar isFollowing
+      if (searchType === "users") {
+        const followingRes = await fetch(`${API_URL}/api/users/following?userId=${currentUserId}`);
+        const followingData = await followingRes.json();
+        const followingIds = followingData.map(u => u._id);
+        data = data.map(u => ({ ...u, isFollowing: followingIds.includes(u._id) }));
+      }
+
+      // Para hashtags, filtrar por query si existe
+      if (searchType === "hashtags" && query.trim() !== "") {
+        data = data.filter(post => post.hashtags?.some(tag => tag.toLowerCase().includes(query.toLowerCase())));
+      }
+
+      setResults(data);
+    } catch (error) {
+      console.error(error);
     }
+  };
+
+  const handleLastSearch = () => {
+    const savedQuery = localStorage.getItem(`lastSearch_${searchType}`);
+    if (savedQuery) setQuery(savedQuery);
   };
 
   return (
-    <div className="post-container neon-card">
-      <h2 className="post-title">Nueva Publicación</h2>
-
-      {/* Subir fotos */}
-      <div className="upload-section">
-        <label htmlFor="upload-photo" className="btn-neon">
-          Subir foto
-        </label>
-        <input
-          id="upload-photo"
-          type="file"
-          accept="image/*"
-          multiple
-          style={{ display: "none" }}
-          onChange={handleUpload}
-        />
-        {selectedImages.length > 0 && (
-          <button className="btn-neon" onClick={handleClearImages} style={{ marginLeft: "10px" }}>
-            Vaciar imágenes
-          </button>
-        )}
-      </div>
-
-      {/* Galería */}
-      {images.length > 0 && (
-        <div className="grid-gallery">
-          {images.map((img, index) => (
-            <div
-              key={index}
-              className={`photo-box neon-border ${
-                selectedImages.includes(img) ? "selected" : ""
+    <div className="buscador-container">
+      <header className="buscador-header">
+        <div className="back-icon" onClick={() => setPage("home")}>←</div>
+        {searchType !== "following" && (
+          <>
+            <input
+              type="text"
+              placeholder={`Buscar ${
+                searchType === "users" ? "usuarios" : searchType === "posts" ? "posts" : "por hashtag (#ejemplo)"
               }`}
-              onClick={() => handleSelect(img)}
-            >
-              <img src={img} alt={`post-${index}`} />
-              <div className="overlay">
-                <span className="plus-symbol">+</span>
-              </div>
+              className="input-buscar"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="extra-buttons">
+              <button onClick={handleShowAll}>Mostrar todos</button>
+              {localStorage.getItem(`lastSearch_${searchType}`) && (
+                <button onClick={handleLastSearch}>Última búsqueda</button>
+              )}
             </div>
-          ))}
+          </>
+        )}
+      </header>
+
+      <div className="toggle-container">
+        <div className="toggle-group">
+          <button className={`toggle-btn ${searchType === "users" ? "activo" : ""}`} onClick={() => setSearchType("users")}>Usuarios</button>
+          <button className={`toggle-btn ${searchType === "following" ? "activo" : ""}`} onClick={() => setSearchType("following")}>Siguiendo</button>
         </div>
-      )}
-
-      {/* Lista de imágenes seleccionadas */}
-      {formData.imagenesForm.length > 0 && (
-        <div className="selected-images-list">
-          <h4>Imágenes seleccionadas ({formData.imagenesForm.length}):</h4>
-          <ul>
-            {formData.imagenesForm.map((img, idx) => (
-              <li key={idx}>{img}</li>
-            ))}
-          </ul>
+        <div className="toggle-group">
+          <button className={`toggle-btn ${searchType === "posts" ? "activo" : ""}`} onClick={() => setSearchType("posts")}>Posts</button>
+          <button className={`toggle-btn ${searchType === "hashtags" ? "activo" : ""}`} onClick={() => setSearchType("hashtags")}>Hashtags</button>
         </div>
-      )}
-
-      {/* Formulario */}
-      <div className="post-form">
-        <label>Título</label>
-        <input name="titulo" value={formData.titulo} onChange={handleChange} />
-
-        <label>Contenido</label>
-        <textarea name="contenido" value={formData.contenido} onChange={handleChange} />
-
-        <label>Hashtags (separa con comas)</label>
-        <input name="hashtags" value={formData.hashtags} onChange={handleChange} />
-
-        <label>Ubicación</label>
-        <input name="ubicacion" value={formData.ubicacion} onChange={handleChange} />
-
-        <label>Etiquetar usuarios (usa el buscador)</label>
-        <input name="etiquetar" value={formData.etiquetar} onChange={handleChange} />
-
-        {/* Buscador de usuarios */}
-        <div className="user-search" style={{ marginTop: "10px" }}>
-          <label>Buscador de usuario</label>
-          <input
-            type="text"
-            value={userQuery}
-            onChange={(e) => setUserQuery(e.target.value)}
-            placeholder="Escribe nombre de usuario..."
-          />
-          <button
-            type="button"
-            className="btn-neon"
-            onClick={handleUserSearch}
-            style={{ marginLeft: "10px" }}
-          >
-            Buscar
-          </button>
-
-          {showResults && searchResults.length > 0 && (
-            <ul className="search-results">
-              {searchResults.map((user) => (
-                <li
-                key={user._id}
-                onClick={() => {
-                  const currentTags = formData.etiquetar
-                    .split(",")
-                    .map(u => u.trim())
-                    .filter(Boolean);
-                  if (!currentTags.includes(user._id)) {
-                    const newTags = [...currentTags, user._id].join(", ");
-                    setFormData(prev => ({ ...prev, etiquetar: newTags }));
-                  }
-                }}
-                style={{ cursor: "pointer" }}
-              >
-                <strong>{user.username}</strong> — {user._id}
-              </li>
-              
-              ))}
-            </ul>
-          )}
-
-          {showResults && searchResults.length === 0 && (
-            <div>No se encontraron usuarios</div>
-          )}
-        </div>
-
-        <button className="btn-neon" type="button" onClick={handleSubmit} style={{ marginTop: "15px" }}>
-          Crear Post
-        </button>
-
-        {error && <div style={{ color: "red", marginTop: "10px" }}>{error}</div>}
-        {success && <div style={{ color: "green", marginTop: "10px" }}>{success}</div>}
       </div>
+
+      <section className="recientes-section">
+        {searchType !== "following" && query.trim() === "" && results.length === 0 ? (
+          <div className="recientes-top"><h3>Realice la búsqueda</h3></div>
+        ) : (
+          <>
+            <h3>
+              {searchType === "users" ? "Resultados (Usuarios)"
+                : searchType === "following" ? "Usuarios que sigues"
+                : searchType === "posts" ? "Resultados (Posts)"
+                : "Resultados (Hashtags)"}
+            </h3>
+            {results.length > 0 ? (
+              results.map(item =>
+                searchType === "users" || searchType === "following" ? (
+                  <div key={item._id} className="reciente-item">
+                    <Link to={`/perfil/${item._id}`} className="reciente-info-link" style={{ textDecoration: "none", color: "inherit", flex: 1 }}>
+                      <img src={item.profileImage || "/avatars/avatar1.png"} alt={item.username} className="reciente-foto"/>
+                      <div className="reciente-info">
+                        <span className="usuario">@{item.username}</span>
+                        <span className="nombre">{item.name || item.email}</span>
+                      </div>
+                    </Link>
+                    {item._id !== currentUserId && (
+                      <button className="seguir-btn" onClick={() => handleFollow(item._id)}>
+                        {item.isFollowing ? "Siguiendo" : "Seguir"}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div key={item._id} className="post-item">
+                    <div className="post-info">
+                      <span className="post-titulo">{item.titulo}</span>
+                      <p className="post-contenido">{item.contenido}</p>
+                      {item.hashtags?.length > 0 && (
+                        <div className="post-hashtags">{item.hashtags.map((tag, i) => (<span key={i} className="hashtag">#{tag}</span>))}</div>
+                      )}
+                    </div>
+                  </div>
+                )
+              )
+            ) : (
+              <p>
+                {searchType === "following" ? "No sigues a ningún usuario aún."
+                  : `No se encontraron resultados para ${searchType === "hashtags" ? "ese hashtag" : searchType}`}
+              </p>
+            )}
+          </>
+        )}
+      </section>
+
+      <footer className="perfil-footer">
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
+      </footer>
     </div>
   );
 }
 
-export default Post;
+export default Search;

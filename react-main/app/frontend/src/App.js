@@ -9,6 +9,8 @@ import Home from "./components/Home";
 import Perfil from "./components/Perfil";
 import PerfilExterno from "./components/PerfilExterno"; // 🔹 nuevo import
 import Search from "./components/Search";
+import UnicReel from "./components/UnicReel"; // 🔹 nuevo import
+
 
 function App() {
   return (
@@ -18,6 +20,7 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/perfil/:id" element={<PerfilExterno />} /> {/* 🔹 ruta nueva */}
+        <Route path="/unicReel/:id" element={<UnicReel />} />
         <Route path="/post" element={<Post />} />
         <Route path="/search" element={<Search />} />
         <Route path="/reels" element={<Reels />} />

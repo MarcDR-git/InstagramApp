@@ -1,16 +1,30 @@
-const express = require('express');
+// routes/post.js
+import express from "express";
+import multer from "multer";
+import Post from "../models/Post.js";
+
 const router = express.Router();
-const Post = require('../models/Post');
+
+// Configuración Multer para subir imágenes
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "public/imatges"); // carpeta dentro de public
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + "-" + file.originalname);
+  }
+});
+const upload = multer({ storage });
+
+// ===================== RUTAS =====================
 
 // Buscar posts por texto
 router.get('/search', async (req, res) => {
   try {
     const { query } = req.query;
-    if (!query || query.trim() === "") {
-      return res.json([]);
-    }
+    if (!query || query.trim() === "") return res.json([]);
 
-    // Buscar por título o contenido
     const posts = await Post.find({
       $or: [
         { titulo: { $regex: query, $options: "i" } },
@@ -25,11 +39,10 @@ router.get('/search', async (req, res) => {
   }
 });
 
-// 🔹 Buscar posts por hashtag específico
+// Buscar posts por hashtag
 router.get("/searchByHashtag", async (req, res) => {
   try {
     const { hashtag } = req.query;
-
     if (!hashtag || hashtag.trim() === "") {
       return res.status(400).json({ message: "Debe proporcionar un hashtag válido." });
     }
@@ -62,21 +75,17 @@ router.get("/tagged/:userId", async (req, res) => {
   }
 });
 
-
-
 // GET all posts
 router.get('/', async (req, res) => {
   try {
     const posts = await Post.find()
-      .populate('user_id', 'username email name profileImage') // info del dueño del post
-      .populate('comentarios.user_id', 'username name profileImage') // info de los que comentan
-
+      .populate('user_id', 'username email name profileImage')
+      .populate('comentarios.user_id', 'username name profileImage');
     res.json(posts);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
-
 
 // GET post by id
 router.get('/:id', async (req, res) => {
@@ -89,33 +98,36 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// GET all posts
+// GET all posts by user
 router.get('/user/:userId', async (req, res) => {
   try {
-    const posts = await Post.find({ user_id: req.params.userId }).populate('user_id', 'username email');
+    const posts = await Post.find({ user_id: req.params.userId })
+      .populate('user_id', 'username email');
     res.json(posts);
   } catch (err) {
     res.status(500).json({ message: 'Error al obtener las publicaciones del usuario', error: err.message });
   }
 });
 
-
-// Create post
-router.post('/', async (req, res) => {
-  const { titulo, contenido, user_id, imagenes, hashtags, ubicacion, etiquetas } = req.body;
+// ===================== CREAR POST =====================
+// Con subida de imágenes
+router.post('/', upload.array("imagenes", 10), async (req, res) => {
+  const { titulo, contenido, user_id, hashtags, ubicacion, etiquetas } = req.body;
 
   if (!titulo || !contenido || !user_id) {
     return res.status(400).json({ message: 'Faltan campos obligatorios' });
   }
 
+  const imagenes = req.files ? req.files.map(file => file.filename) : [];
+
   const post = new Post({
     titulo,
     contenido,
     user_id,
-    imagenes: Array.isArray(imagenes) ? imagenes : [], // aseguramos array
+    imagenes,
     hashtags: Array.isArray(hashtags) ? hashtags : [],
     ubicacion: ubicacion || null,
-    etiquetas: Array.isArray(etiquetas) ? etiquetas : [] // aseguramos array
+    etiquetas: Array.isArray(etiquetas) ? etiquetas : []
   });
 
   try {
@@ -126,7 +138,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update post
+// ===================== UPDATE POST =====================
 router.put('/:id', async (req, res) => {
   try {
     const { titulo, contenido, imagenes, hashtags, ubicacion, etiquetas } = req.body;
@@ -153,8 +165,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-
-// DELETE
+// ===================== DELETE POST =====================
 router.delete('/:id', async (req, res) => {
   try {
     const deletedPost = await Post.findByIdAndDelete(req.params.id);
@@ -165,9 +176,7 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-module.exports = router;
-
-//Like/unlike
+// ===================== LIKE / UNLIKE =====================
 router.post('/:postId/like', async (req, res) => {
   try {
     const { user_id } = req.body;
@@ -179,9 +188,9 @@ router.post('/:postId/like', async (req, res) => {
     const userIndex = post.likes.indexOf(user_id);
 
     if (userIndex === -1) {
-      post.likes.push(user_id); // añadir like
+      post.likes.push(user_id);
     } else {
-      post.likes.splice(userIndex, 1); // quitar like
+      post.likes.splice(userIndex, 1);
     }
 
     await post.save();
@@ -194,7 +203,7 @@ router.post('/:postId/like', async (req, res) => {
   }
 });
 
-// Añadir comentario
+// ===================== AÑADIR COMENTARIO =====================
 router.post('/:postId/comentarios', async (req, res) => {
   try {
     const { user_id, texto } = req.body;
@@ -206,7 +215,6 @@ router.post('/:postId/comentarios', async (req, res) => {
     post.comentarios.push({ user_id, texto });
     await post.save();
 
-    // Populate los comentarios para devolverlos ya con nombre real
     await post.populate('comentarios.user_id', 'username name profileImage');
 
     res.status(201).json({ message: 'Comentario añadido', comentarios: post.comentarios });
@@ -215,3 +223,5 @@ router.post('/:postId/comentarios', async (req, res) => {
   }
 });
 
+// ===================== EXPORT =====================
+export default router;

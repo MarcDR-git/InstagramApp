@@ -1,5 +1,6 @@
-const mongoose = require("mongoose");
-const crypto = require("crypto");
+// models/User.js
+import mongoose from "mongoose";
+import crypto from "crypto";
 
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, trim: true },
@@ -23,4 +24,5 @@ userSchema.methods.verifyPassword = function (password) {
   return this.passwordHash === hash;
 };
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.model("User", userSchema);
+export default User; // ✅ export default para ESM

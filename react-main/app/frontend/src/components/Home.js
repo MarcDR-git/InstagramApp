@@ -106,8 +106,11 @@ const handleLogout = () => {
     });
   };
 
-  const sharePost = (link) => {
-    navigator.clipboard.writeText(link).then(() => alert("Link copiado"));
+  const sharePost = (postId) => {
+    const url = `${window.location.origin}/unicreel/${postId}`;
+    navigator.clipboard.writeText(url)
+      .then(() => alert("Link copiado al portapapeles"))
+      .catch(() => alert("Error al copiar el link"));
   };
 
   if (!user) return <p>Cargando usuario...</p>;
@@ -207,8 +210,8 @@ const handleLogout = () => {
                   >
                     ❤ {post.likes?.length || 0}
                   </button>
-                  <button onClick={() => sharePost(window.location.href)}>⤴</button>
-                </div>
+                  <button onClick={() => sharePost(post._id)}>⤴</button>
+                  </div>
               </div>
             );
           })
