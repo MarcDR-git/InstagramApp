@@ -21,7 +21,8 @@
   border-radius: var(--border-radius-lg);
   padding: 25px;
   max-width: 700px;
-  margin: 40px auto;
+  margin: 100px auto 100px; /* espacio para header/footer */
+  width: 95%;
   text-align: center;
   font-family: 'Poppins', sans-serif;
   box-shadow: 0 0 15px rgba(187, 134, 252, 0.3);
@@ -33,10 +34,43 @@
   to { opacity: 1; transform: scale(1); }
 }
 
+/* === HEADER DEL POST === */
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.back-button {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-glow);
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--border-radius-sm);
+  text-decoration: none;
+  box-shadow: 0 0 10px rgba(187, 134, 252, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.back-button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 15px rgba(3, 218, 198, 0.8);
+}
+
+/* === TÍTULO === */
 .post-title {
   font-size: 1.8em;
   font-weight: 700;
-  margin-bottom: 20px;
+  margin: 0;
   color: var(--color-primario);
   text-shadow: 0 0 8px rgba(187, 134, 252, 0.7);
 }
@@ -66,7 +100,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 25px;
 }
 
 .photo-box {
@@ -89,18 +123,10 @@
   opacity: 0.9;
 }
 
-/* Efecto glow */
-.neon-border {
-  border: 2px solid transparent;
-  background-image: linear-gradient(var(--color-card), var(--color-card)), var(--gradient-glow);
-  background-origin: border-box;
-  background-clip: content-box, border-box;
-}
-
 .overlay {
   position: absolute;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0,0,0,0.5);
   opacity: 0;
   display: flex;
   align-items: center;
@@ -119,7 +145,7 @@
   text-shadow: 0 0 10px var(--color-primario);
 }
 
-/* === IMAGEN SELECCIONADA === */
+/* === IMÁGENES SELECCIONADAS === */
 .selected-preview {
   display: flex;
   flex-direction: column;
@@ -143,5 +169,55 @@
 
 /* === UPLOAD === */
 .upload-section {
+  margin-top: 15px;
   margin-bottom: 20px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .post-container {
+    padding: 15px;
+    margin: 80px auto 80px;
+  }
+
+  .post-title {
+    font-size: 1.5em;
+  }
+
+  .grid-gallery {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .selected-image {
+    width: 300px;
+    height: 300px;
+  }
+
+  .upload-section {
+    margin-top: 20px;
+    margin-bottom: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .post-title {
+    font-size: 1.3em;
+  }
+
+  .grid-gallery {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  .selected-image {
+    width: 240px;
+    height: 240px;
+  }
+
+  .upload-section {
+    margin-top: 15px;
+    margin-bottom: 15px;
+  }
 }

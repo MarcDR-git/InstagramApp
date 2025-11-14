@@ -110,7 +110,6 @@ const Perfil = () => {
     <div className="perfil-container">
       <header className="perfil-header">
         <div className="app-navbar">
-          <div className="home-button"><span>HOME</span></div>
           <div className="settings-icon" onClick={handleEditClick}>⚙️</div>
         </div>
 
@@ -127,8 +126,9 @@ const Perfil = () => {
           </div>
 
           <div className="datos-usuario">
-            <h2 className="nombre-usuario">@{user.username}</h2>
+      
             <span className="nombre-texto">{editData.name || user.email}</span>
+            <h2 className="nombre-usuario">@{user.username}</h2>
 
             <div className="contadores-grid">
               <div className="contador-item">

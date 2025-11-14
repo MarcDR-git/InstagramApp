@@ -104,6 +104,26 @@ const Home = () => {
     navigator.clipboard.writeText(link).then(() => alert("Link copiado"));
   };
 
+  // ===== Ajuste dinámico del padding del feed =====
+  useEffect(() => {
+    const adjustFeedPadding = () => {
+      const header = document.querySelector('.header-placeholder');
+      const footer = document.querySelector('.perfil-footer');
+      const feed = document.querySelector('.feed-container');
+      if (header && footer && feed) {
+        const headerHeight = header.offsetHeight;
+        const footerHeight = footer.offsetHeight;
+        feed.style.paddingTop = `${headerHeight + 10}px`;   // margen extra arriba
+        feed.style.paddingBottom = `${footerHeight + 10}px`; // margen extra abajo
+      }
+    };
+
+    adjustFeedPadding();
+    window.addEventListener('resize', adjustFeedPadding);
+
+    return () => window.removeEventListener('resize', adjustFeedPadding);
+  }, []);
+
   if (!user) return <p>Cargando usuario...</p>;
 
   return (
@@ -228,4 +248,3 @@ const Home = () => {
 };
 
 export default Home;
-
