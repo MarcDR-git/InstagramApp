@@ -77,7 +77,16 @@ router.post("/login", async (req, res) => {
     res.status(500).json({ message: "Error del servidor" });
   }
 });
-
+// GET all users
+router.get('/', async (req, res) => {
+  try {
+    const users = await User.find({}, 'username email name profileImage'); // solo campos esenciales
+    res.json(users);
+  } catch (err) {
+    console.error("Error al obtener todos los usuarios:", err);
+    res.status(500).json({ message: "Error al obtener todos los usuarios" });
+  }
+});
 // ✅ Nueva ruta: Buscar usuarios
 router.get("/search", async (req, res) => {
   const { query } = req.query;

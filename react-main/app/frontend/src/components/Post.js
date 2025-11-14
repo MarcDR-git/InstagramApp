@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
 import "./cssPost.css";
 import "./general.css";
 
@@ -19,6 +21,7 @@ function Post() {
     etiquetar: "",
     imagenesForm: [],
   });
+  const navigate = useNavigate();
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -116,6 +119,7 @@ function Post() {
           imagenesForm: [],
         });
         setSelectedImages([]);
+        navigate("/home")
       }
     } catch (err) {
       setError("Error real: " + err.message);

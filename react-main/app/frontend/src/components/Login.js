@@ -1,34 +1,44 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './cssLogin.css';
-import Register from './Register';
 import './general.css';
-
 
 function Login() {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [shakeField, setShakeField] = useState('');
-  const [showRegister, setShowRegister] = useState(false);
+  const navigate = useNavigate();
 
-  // URL del backend según entorno
   const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-  const triggerShake = (field) => { setShakeField(field); setTimeout(() => setShakeField(''), 300); };
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+
+  const triggerShake = (field) => {
+    setShakeField(field);
+    setTimeout(() => setShakeField(''), 300);
+  };
 
   const handleLogin = async () => {
     setError('');
 
-    if (!formData.username.trim()) { setError('El campo "username" no puede estar vacío.'); triggerShake('username'); return; }
-    if (!formData.password) { setError('El campo "password" no puede estar vacío.'); triggerShake('password'); return; }
+    if (!formData.username.trim()) {
+      setError('El campo "username" no puede estar vacío.');
+      triggerShake('username');
+      return;
+    }
+    if (!formData.password) {
+      setError('El campo "password" no puede estar vacío.');
+      triggerShake('password');
+      return;
+    }
 
     try {
-      // Hacemos fetch al endpoint de login
       const response = await fetch(`${API_URL}/api/users/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: formData.username, // asumimos que login usa email como en backend
+          email: formData.username,
           password: formData.password
         })
       });
@@ -41,21 +51,16 @@ function Login() {
       }
 
       // Login correcto
-      // 🔹 Guardar datos del usuario en localStorage
       localStorage.setItem('user', JSON.stringify(data.user));
-
       alert(`Login exitoso 👏 Bienvenido ${data.user.username}`);
       setFormData({ username: '', password: '' });
 
-      // 🔹 Redirigir al perfil
-      window.location.href = '/perfil'; // Cambia si usas React Router
+      navigate('/perfil'); // 🔹 usar React Router en lugar de window.location
     } catch (err) {
       console.error(err);
       setError('No se pudo conectar con el servidor.');
     }
   };
-
-  if (showRegister) return <Register />;
 
   return (
     <div className="register-container">
@@ -87,7 +92,7 @@ function Login() {
       <p className="register-link" style={{color:'black'}}>
         ¿No tienes aún una cuenta?{' '}
         <button
-          onClick={() => setShowRegister(true)}
+          onClick={() => navigate('/register')} // 🔹 usar ruta
           style={{
             color: '#007bff',
             background: 'none',

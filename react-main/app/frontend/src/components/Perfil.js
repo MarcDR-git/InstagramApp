@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import "./cssPerfil.css";
 import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-
 const avatarOptions = [
   "/avatars/avatar1.png",
   "/avatars/avatar2.png",
@@ -103,7 +101,10 @@ const Perfil = () => {
       console.error("Error al guardar cambios:", error);
     }
   };
-
+  const navigate = useNavigate();
+const handlePostClick = (postId) => {
+  navigate(`/unicreel/${postId}`);
+};
   if (!user) return <p>Cargando usuario...</p>;
 
   return (
@@ -172,13 +173,14 @@ const Perfil = () => {
       <section className="perfil-grid">
         {posts.length > 0 ? (
           posts.map((post) => (
-            <div key={post._id} className="post-item">
+            <div
+              key={post._id}
+              className="post-item"
+              onClick={() => handlePostClick(post._id)}
+              style={{ cursor: "pointer" }}
+            >
               <img
-                src={
-                  post.imagenes && post.imagenes.length > 0
-                    ? post.imagenes[0]
-                    : "https://via.placeholder.com/300"
-                }
+                src={post.imagenes && post.imagenes.length > 0 ? post.imagenes[0] : "https://via.placeholder.com/300"}
                 alt={post.titulo}
                 className="post-img"
               />

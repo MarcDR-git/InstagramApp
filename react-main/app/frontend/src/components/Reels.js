@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./cssReels.css";
-import './general.css';
+import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
@@ -169,7 +169,18 @@ export default function Reels() {
                 <button className="icon-btn" onClick={() => toggleCommentBox(post._id)}>💬</button>
                 <span>{(comments[post._id] || []).length}</span>
 
-                <button className="icon-btn">🔗</button>
+                {/* 🔗 Copiar link al portapapeles */}
+                <button
+                  className="icon-btn"
+                  onClick={() => {
+                    const url = `${window.location.origin}/unicreel/${post._id}`;
+                    navigator.clipboard.writeText(url)
+                      .then(() => alert("Link copiado al portapapeles"))
+                      .catch(() => alert("Error al copiar el link"));
+                  }}
+                >
+                  🔗
+                </button>
               </div>
             </div>
 
@@ -186,13 +197,13 @@ export default function Reels() {
                 </div>
 
                 <div className="comment-list">
-  {(comments[post._id] || []).map((c, i) => (
-    <p key={i} className="comment-item">
-      💬 <b>@{c.user_id?.name || c.user_id?.username || "usuario"}:</b>{" "}
-      {c.texto || c.text || ""}
-    </p>
-  ))}
-</div>
+                  {(comments[post._id] || []).map((c, i) => (
+                    <p key={i} className="comment-item">
+                      💬 <b>@{c.user_id?.name || c.user_id?.username || "usuario"}:</b>{" "}
+                      {c.texto || c.text || ""}
+                    </p>
+                  ))}
+                </div>
               </div>
             )}
           </div>

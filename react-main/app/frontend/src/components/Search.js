@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./cssSearch.css";
 import "./general.css";
 
@@ -7,8 +7,10 @@ function Search({ setPage }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searchType, setSearchType] = useState("users"); // "users" | "posts" | "hashtags" | "following"
+  const [lastSearch, setLastSearch] = useState(""); // Para guardar última búsqueda
 
   const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+  const navigate = useNavigate();
 
   // Usuario actual
   const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -51,10 +53,21 @@ function Search({ setPage }) {
         const response = await fetch(endpoint);
         const data = await response.json();
 
+        // Guardar última búsqueda
+        if (searchType !== "following" && query.trim() !== "") {
+          setLastSearch(query);
+          localStorage.setItem(`lastSearch_${searchType}`, query);
+        }
+
+        // Marcar isFollowing si corresponde
         if (searchType === "users" || searchType === "following") {
-          const processed = data.map((u) => ({
+          const followingRes = await fetch(`${API_URL}/api/users/following?userId=${currentUserId}`);
+          const followingData = await followingRes.json();
+          const followingIds = followingData.map(u => u._id);
+
+          const processed = data.map(u => ({
             ...u,
-            isFollowing: u.isFollowing ?? false,
+            isFollowing: followingIds.includes(u._id),
           }));
           setResults(processed);
         } else {
@@ -94,33 +107,86 @@ function Search({ setPage }) {
     }
   };
 
+  // Mostrar todos los registros
+  const handleShowAll = () => {
+    setQuery("");
+    fetchAllResults();
+  };
+
+  const fetchAllResults = async () => {
+    try {
+      let endpoint = "";
+      if (searchType === "users") {
+        endpoint = `${API_URL}/api/users/`;
+      } else if (searchType === "posts" || searchType === "hashtags") {
+        endpoint = `${API_URL}/api/posts/`;
+      } else return;
+
+      const response = await fetch(endpoint);
+      const data = await response.json();
+
+      if (searchType === "users") {
+        const followingRes = await fetch(`${API_URL}/api/users/following?userId=${currentUserId}`);
+        const followingData = await followingRes.json();
+        const followingIds = followingData.map(u => u._id);
+
+        const processed = data.map(u => ({
+          ...u,
+          isFollowing: followingIds.includes(u._id),
+        }));
+        setResults(processed);
+      } else {
+        setResults(data);
+      }
+    } catch (error) {
+      console.error("Error al cargar todos los registros:", error);
+    }
+  };
+
+  // Ejecutar la última búsqueda
+  const handleLastSearch = () => {
+    const savedQuery = localStorage.getItem(`lastSearch_${searchType}`);
+    if (savedQuery) setQuery(savedQuery);
+  };
+
+  // Redireccionar al UnicReel
+  const handlePostClick = (postId) => {
+    navigate(`/unicreel/${postId}`);
+  };
+
   return (
     <div className="buscador-container">
       {/* HEADER */}
       <header className="buscador-header">
-        <div className="back-icon" onClick={() => setPage("home")}>
-          ←
-        </div>
+        <div className="back-icon" onClick={() => navigate("/home")}>←</div>
         {searchType !== "following" && (
-          <input
-            type="text"
-            placeholder={`Buscar ${
-              searchType === "users"
-                ? "usuarios"
-                : searchType === "posts"
-                ? "posts"
-                : searchType === "hashtags"
-                ? "por hashtag (#ejemplo)"
-                : ""
-            }`}
-            className="input-buscar"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <>
+            <input
+              type="text"
+              placeholder={`Buscar ${
+                searchType === "users"
+                  ? "usuarios"
+                  : searchType === "posts"
+                  ? "posts"
+                  : searchType === "hashtags"
+                  ? "por hashtag (#ejemplo)"
+                  : ""
+              }`}
+              className="input-buscar"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="extra-buttons">
+              <button onClick={handleShowAll}>Mostrar todos</button>
+              {localStorage.getItem(`lastSearch_${searchType}`) && (
+                <button onClick={handleLastSearch}>Última búsqueda</button>
+              )}
+            </div>
+          </>
         )}
       </header>
 
-      {/* 🔹 TOGGLE DE OPCIONES */}
+      {/* TOGGLE */}
       <div className="toggle-container">
         <div className="toggle-group">
           <button
@@ -155,7 +221,7 @@ function Search({ setPage }) {
 
       {/* RESULTADOS */}
       <section className="recientes-section">
-        {searchType !== "following" && query.trim() === "" ? (
+        {searchType !== "following" && query.trim() === "" && results.length === 0 ? (
           <div className="recientes-top">
             <h3>Realice la búsqueda</h3>
           </div>
@@ -176,15 +242,16 @@ function Search({ setPage }) {
                 searchType === "users" || searchType === "following" ? (
                   <div key={item._id} className="reciente-item">
                     <Link
-                      to={`/perfil/${item._id}`} // 🔹 Enlace al PerfilExterno
+                      to={`/perfil/${item._id}`}
                       className="reciente-info-link"
                       style={{ textDecoration: "none", color: "inherit", flex: 1 }}
                     >
-<img
-  src={item.profileImage || "/avatars/avatar1.png"}
-  alt={item.username}
-  className="reciente-foto"
-/>                      <div className="reciente-info">
+                      <img
+                        src={item.profileImage || "/avatars/avatar1.png"}
+                        alt={item.username}
+                        className="reciente-foto"
+                      />
+                      <div className="reciente-info">
                         <span className="usuario">@{item.username}</span>
                         <span className="nombre">{item.name || item.email}</span>
                       </div>
@@ -199,16 +266,33 @@ function Search({ setPage }) {
                     )}
                   </div>
                 ) : (
-                  <div key={item._id} className="post-item">
+                  <div
+                    key={item._id}
+                    className="post-item"
+                    onClick={() => handlePostClick(item._id)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    {item.imagenes && item.imagenes.length > 0 && (
+                      <img
+                        src={item.imagenes[0]}
+                        alt={item.titulo}
+                        className="post-img"
+                      />
+                    )}
+                    {item.url_imagen && !item.imagenes?.length && (
+                      <img
+                        src={item.url_imagen}
+                        alt={item.titulo}
+                        className="post-img"
+                      />
+                    )}
                     <div className="post-info">
                       <span className="post-titulo">{item.titulo}</span>
                       <p className="post-contenido">{item.contenido}</p>
                       {item.hashtags?.length > 0 && (
                         <div className="post-hashtags">
                           {item.hashtags.map((tag, i) => (
-                            <span key={i} className="hashtag">
-                              #{tag}
-                            </span>
+                            <span key={i} className="hashtag">#{tag}</span>
                           ))}
                         </div>
                       )}
