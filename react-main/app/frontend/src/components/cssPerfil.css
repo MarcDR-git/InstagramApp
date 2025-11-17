@@ -202,7 +202,160 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: #0f0f1a;
+  background: #0f0f1a;:root {
+    --color-primary-dark: #3B4A3F;       
+    --color-accent: #C57A43;             
+    --color-post: #2B2B2B;
+    --color-bg-light: #F2E6D5;           
+    --color-text-dark: #2B2B2B;          
+    --color-text-light: #FAF8F5;         
+    --color-text-subtle: #7A7A7A;        
+    --color-border-light: #E0D0BB;       
+    --color-border-darker: #CCC4B8;      
+  }
+  
+  body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, var(--color-primary-dark), var(--color-accent)) !important; 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  
+  .profile-page {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: transparent; 
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--color-text-light);
+    }
+    
+    /* ---- Encabezado ---- */
+    .profile-header {
+      width: 100%;
+      border-bottom: 1px solid var(--color-border-subtle); 
+      background-color: rgba(59, 74, 63, 0.9);
+      padding-bottom: 10px;
+    }
+    
+    .profile-topbar {
+      text-align: center;
+      padding: 10px 0;
+      font-weight: 600;
+      font-size: 16px;
+      border-bottom: 1px solid var(--color-border-subtle); 
+      color: var(--color-text-light);
+    }
+    
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 15px 20px;
+    }
+    
+    .profile-avatar {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border-subtle); 
+      object-fit: cover;
+    }
+    
+    .profile-details {
+      flex: 1;
+    }
+    
+    .profile-username {
+      font-size: 16px;
+      margin: 0;
+      color: var(--color-text-light);
+    }
+    
+    .profile-stats {
+      display: flex;
+      gap: 15px;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--color-text-light);
+    }
+    
+    .profile-bio {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--color-text-light);
+    }
+    
+    /* ---- Botones ---- */
+    .profile-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 20px;
+    }
+    
+    .profile-buttons button {
+      flex: 1;
+      background-color: var(--color-post); 
+      color: var(--color-text-light); 
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    
+    /* ---- Cuadrícula de fotos ---- */
+    .photo-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      margin-top: 1px;
+      background-color: transparent; 
+    }
+    
+    .photo-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+    
+    /* ---- Menú inferior ---- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      background: linear-gradient(to right, var(--color-primary-dark), var(--color-accent)); 
+      border-top: 1px solid transparent; 
+      padding: 6px 0;
+    }
+  
+    .logo-btn {
+      color: transparent !important; 
+      padding: 0;
+      line-height: 0;
+      background: none;
+    }
+    
+    /* Estilo para la imagen del logo dentro del botón */
+    .logo-icon {
+      width: 32px; 
+      height: 32px;
+      border-radius: 6px; 
+    }
+    
+    .nav-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--color-text-light);
+    }
+    
   display: flex;
   justify-content: space-around;
   align-items: center;

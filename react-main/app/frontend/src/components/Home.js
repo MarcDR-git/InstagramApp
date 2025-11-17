@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./cssHome.css";
-import './general.css';
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
@@ -12,11 +11,13 @@ const Home = () => {
   const [carouselIndex, setCarouselIndex] = useState({});
   const heartsRef = useRef({});
 
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem('user');
     window.location.href = '/';
   };
 
+  // Carga de usuario y posts
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
@@ -43,18 +44,16 @@ const Home = () => {
     fetchPosts();
   }, []);
 
+  // Toggle like
   const toggleLike = async (postId) => {
     if (!user) return;
-
     try {
       const res = await fetch(`${API_URL}/api/posts/${postId}/like`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ user_id: user.id }),
       });
-
       const data = await res.json();
-
       setPosts((prevPosts) =>
         prevPosts.map((p) =>
           p._id === postId
@@ -68,7 +67,6 @@ const Home = () => {
             : p
         )
       );
-
       setLikes((prev) => ({
         ...prev,
         [postId]: data.message === "Like añadido",
@@ -78,6 +76,7 @@ const Home = () => {
     }
   };
 
+  // Corazón en doble click
   const handleDoubleClick = (id) => {
     const heart = heartsRef.current[id];
     if (!heart) return;
@@ -86,13 +85,13 @@ const Home = () => {
     setTimeout(() => heart.classList.remove("show"), 800);
   };
 
+  // Carousel
   const prevImage = (postId) => {
     setCarouselIndex((prev) => {
       const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
       return { ...prev, [postId]: prev[postId] > 0 ? prev[postId] - 1 : total - 1 };
     });
   };
-
   const nextImage = (postId) => {
     setCarouselIndex((prev) => {
       const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
@@ -100,11 +99,12 @@ const Home = () => {
     });
   };
 
+  // Compartir post
   const sharePost = (link) => {
     navigator.clipboard.writeText(link).then(() => alert("Link copiado"));
   };
 
-  // ===== Ajuste dinámico del padding del feed =====
+  // ===== Ajuste dinámico del padding superior e inferior del feed =====
   useEffect(() => {
     const adjustFeedPadding = () => {
       const header = document.querySelector('.header-placeholder');
@@ -113,15 +113,20 @@ const Home = () => {
       if (header && footer && feed) {
         const headerHeight = header.offsetHeight;
         const footerHeight = footer.offsetHeight;
-        feed.style.paddingTop = `${headerHeight + 10}px`;   // margen extra arriba
-        feed.style.paddingBottom = `${footerHeight + 10}px`; // margen extra abajo
+
+        feed.style.paddingTop = `${headerHeight + 8}px`; // margen extra opcional
+        feed.style.paddingBottom = `${footerHeight + 8}px`;
       }
     };
 
     adjustFeedPadding();
     window.addEventListener('resize', adjustFeedPadding);
-
     return () => window.removeEventListener('resize', adjustFeedPadding);
+  }, []);
+
+  // Forzar scroll al top al cargar Home
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   if (!user) return <p>Cargando usuario...</p>;

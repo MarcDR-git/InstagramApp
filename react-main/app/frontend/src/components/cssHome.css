@@ -5,18 +5,28 @@
   --color-secundario: #03DAC6;
   --color-texto: #E0E0E0;
   --color-texto-claro: #8888AA;
+  --gradient-glow: linear-gradient(45deg, var(--color-primario), var(--color-secundario));
   --transition-speed: 0.3s;
   --border-radius-lg: 16px;
-  --border-radius-sm: 10px;
+  --border-radius-sm: 8px;
 }
 
-body, html {
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+body,
+html {
   background-color: var(--color-fondo);
   color: var(--color-texto);
-  font-family: 'Poppins', sans-serif;
-  margin: 0;
   min-height: 100vh;
   height: 100%;
+  padding-top: 77px;
+  /* según tus cambios */
+  padding-bottom: 89px;
 }
 
 .app-container {
@@ -26,22 +36,20 @@ body, html {
   min-height: 100vh;
 }
 
-/* ========================
-   HEADER
-======================== */
+/* ======================== HEADER ======================== */
 .header-placeholder {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  background-color: #181829;
+  background-color: var(--color-card);
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 1rem 0;
   border-bottom: 1px solid #282840;
   z-index: 1000;
-  box-shadow: 0 0 10px rgba(187,134,252,0.2);
+  box-shadow: 0 0 10px rgba(187, 134, 252, 0.2);
 }
 
 .header-placeholder h1 {
@@ -51,26 +59,22 @@ body, html {
   text-shadow: 0 0 5px var(--color-primario), 0 0 10px var(--color-secundario);
 }
 
-/* ========================
-   FEED
-======================== */
+/* ======================== FEED ======================== */
 .feed-container {
-  width: 100%;
+  width: 415px;
   max-width: 900px;
   margin: 0 auto;
-  padding-top: calc(60px + 2vh);
-  padding-bottom: calc(60px + 2vh);
+  margin-top: 100px;
+  padding-bottom: 92px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 25px;
+  position: absolute;
 }
 
-/* ========================
-   POST CARD (90% width)
-======================== */
 .post-card {
-  width: 90%; /* EL CAMBIO QUE PEDISTE */
+  width: 100%;
   background-color: var(--color-card);
   border-radius: var(--border-radius-sm);
   margin: 10px 0;
@@ -80,17 +84,15 @@ body, html {
   gap: 10px;
   overflow: hidden;
   transition: all 0.25s ease;
-  box-shadow: 0 0 10px rgba(187,134,252,0.15);
+  box-shadow: 0 0 10px rgba(187, 134, 252, 0.15);
+  position: relative;
 }
 
 .post-card:hover {
   transform: scale(1.01);
-  box-shadow: 0 0 15px rgba(187,134,252,0.35);
+  box-shadow: 0 0 15px rgba(187, 134, 252, 0.35);
 }
 
-/* ========================
-   HEADER DEL POST
-======================== */
 .post-header {
   display: flex;
   align-items: center;
@@ -99,7 +101,7 @@ body, html {
 }
 
 .user-avatar {
-  width: 55px;
+  width: 50px;
   height: 55px;
   border-radius: 50%;
   background: linear-gradient(45deg, #BB86FC, #03DAC6);
@@ -125,9 +127,6 @@ body, html {
   color: var(--color-texto-claro);
 }
 
-/* ========================
-   IMAGEN / CARRUSEL
-======================== */
 .img-wrapper,
 .carousel-wrapper {
   width: 100%;
@@ -137,14 +136,11 @@ body, html {
 }
 
 .post-img {
-  width: 100%;
-  height: auto;
-  object-fit: cover;
+  width: auto;
+max-width: 100%;
+object-fit: contain;
 }
 
-/* ========================
-   BOTÓN DEL CARRUSEL — BONITO
-======================== */
 .carousel-btn {
   position: absolute;
   top: 50%;
@@ -159,11 +155,9 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
-
-  /* ESTILO BONITO */
   background: linear-gradient(135deg, #BB86FC55, #03DAC655);
   backdrop-filter: blur(6px);
-  box-shadow: 0 0 8px rgba(187,134,252,0.5);
+  box-shadow: 0 0 8px rgba(187, 134, 252, 0.5);
   color: white;
   transition: all 0.25s ease;
 }
@@ -173,9 +167,6 @@ body, html {
   transform: translateY(-50%) scale(1.1);
 }
 
-/* ========================
-   CORAZÓN
-======================== */
 .heart-overlay {
   position: absolute;
   top: 50%;
@@ -193,18 +184,12 @@ body, html {
   opacity: 1;
 }
 
-/* ========================
-   DESCRIPCIÓN
-======================== */
 .post-description {
   padding: 0 12px;
   font-size: 1rem;
   color: var(--color-texto-claro);
 }
 
-/* ========================
-   FOOTER BOTONES DEL POST
-======================== */
 .post-footer {
   display: flex;
   justify-content: center;
@@ -218,7 +203,7 @@ body, html {
   border-radius: 50%;
   background-color: #222238;
   border: none;
-  font-size: 22px;
+  font-size: 20px;
   color: white;
   cursor: pointer;
   transition: color 0.25s ease;
@@ -232,19 +217,17 @@ body, html {
   color: var(--color-primario);
 }
 
-/* ========================
-   FOOTER PRINCIPAL
-======================== */
+/* ======================== FOOTER ======================== */
 .perfil-footer {
   position: fixed;
   bottom: 0;
   width: 100%;
-  background-color: #181829;
+  background-color: var(--color-card);
   display: flex;
   justify-content: space-around;
   padding: 10px 0;
   border-top: 1px solid #282840;
-  box-shadow: 0 0 10px rgba(187,134,252,0.25);
+  box-shadow: 0 0 10px rgba(187, 134, 252, 0.25);
 }
 
 .footer-icon {
@@ -267,14 +250,11 @@ body, html {
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 0 10px rgba(187,134,252,0.6);
+  box-shadow: 0 0 10px rgba(187, 134, 252, 0.6);
 }
 
-/* ========================
-   RESPONSIVE
-======================== */
 @media (max-width: 768px) {
   .post-card {
-    width: 95%; /* En móvil aún más ancho */
+    width: 95%;
   }
 }
