@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 
+// Valores de User
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true },
@@ -16,6 +17,7 @@ const userSchema = new mongoose.Schema({
   following: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 });
 
+// Hash
 userSchema.methods.verifyPassword = function (password) {
   const hash = crypto
     .pbkdf2Sync(password, this.salt, 100000, 64, "sha512")

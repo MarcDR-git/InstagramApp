@@ -13,6 +13,7 @@ function Post() {
     "https://picsum.photos/id/1021/400/400",
   ]);
 
+  //FormData
   const [formData, setFormData] = useState({
     titulo: "",
     contenido: "",
@@ -23,6 +24,7 @@ function Post() {
   });
   const navigate = useNavigate();
 
+  //Constantes
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [userId, setUserId] = useState(null);
@@ -34,6 +36,7 @@ function Post() {
   const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
   useEffect(() => {
+    //Usuario logueado
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       const user = JSON.parse(storedUser);
@@ -41,6 +44,7 @@ function Post() {
     }
   }, []);
 
+  //Seleccionar imagenes
   const handleSelect = (img) => {
     if (!selectedImages.includes(img)) {
       const newSelected = [...selectedImages, img];
@@ -49,6 +53,7 @@ function Post() {
     }
   };
 
+  //Cargar Imagenes
   const handleUpload = (e) => {
     const files = Array.from(e.target.files);
     const newImages = files
@@ -63,18 +68,22 @@ function Post() {
     setFormData((prev) => ({ ...prev, imagenesForm: newSelected }));
   };
 
+  //Vaciar las imagenes
   const handleClearImages = () => {
     setSelectedImages([]);
     setFormData((prev) => ({ ...prev, imagenesForm: [] }));
   };
 
+  //Recargar al cambiar
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  //Submit
   const handleSubmit = async () => {
     setError("");
     setSuccess("");
 
+    //Validación
     if (!formData.titulo || !formData.contenido) {
       setError("Título y contenido son obligatorios");
       return;
@@ -86,6 +95,7 @@ function Post() {
     }
 
     try {
+      //Cargar Posts
       const response = await fetch(`${API_URL}/api/posts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -126,6 +136,7 @@ function Post() {
     }
   };
 
+  //Busqueda de usuarios
   const handleUserSearch = async () => {
     if (!userQuery.trim()) {
       setSearchResults([]);
@@ -147,6 +158,7 @@ function Post() {
     <div className="post-container neon-card">
       <h2 className="post-title">Nueva Publicación</h2>
 
+      {/* Sección para subir imágenes */}
       <div className="upload-section">
         <label htmlFor="upload-photo" className="btn-neon">
           Subir foto
@@ -166,6 +178,7 @@ function Post() {
         )}
       </div>
 
+      {/* Galería de imágenes */}
       {images.length > 0 && (
         <div className="grid-gallery">
           {images.map((img, index) => (
@@ -185,6 +198,7 @@ function Post() {
         </div>
       )}
 
+      {/* Lista de imágenes seleccionadas */}
       {formData.imagenesForm.length > 0 && (
         <div className="selected-images-list">
           <h4>Imágenes seleccionadas ({formData.imagenesForm.length}):</h4>
@@ -196,6 +210,7 @@ function Post() {
         </div>
       )}
 
+      {/* Formulario de post */}
       <div className="post-form">
         <label>Título</label>
         <input name="titulo" value={formData.titulo} onChange={handleChange} />
@@ -212,6 +227,7 @@ function Post() {
         <label>Etiquetar usuarios</label>
         <input name="etiquetar" value={formData.etiquetar} onChange={handleChange} />
 
+        {/* Buscador de usuarios para etiquetar */}
         <div className="user-search" style={{ marginTop: "10px" }}>
           <label>Buscador de usuario</label>
           <input
@@ -229,6 +245,7 @@ function Post() {
             Buscar
           </button>
 
+          {/* Mostrar resultados de búsqueda */}
           {showResults && searchResults.length > 0 && (
             <ul className="search-results">
               {searchResults.map((user) => (
@@ -253,10 +270,12 @@ function Post() {
           )}
         </div>
 
+        {/* Botón de enviar post */}
         <button className="btn-neon" type="button" onClick={handleSubmit} style={{ marginTop: "15px" }}>
           Crear Post
         </button>
 
+        {/* Mensajes de error o éxito */}
         {error && <div style={{ color: "red", marginTop: "10px" }}>{error}</div>}
         {success && <div style={{ color: "green", marginTop: "10px" }}>{success}</div>}
       </div>
@@ -265,5 +284,3 @@ function Post() {
 }
 
 export default Post;
-
-

@@ -6,27 +6,26 @@ import "./general.css";
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 export default function UnicReel() {
-  const { id } = useParams();
+  const { id } = useParams(); 
   const navigate = useNavigate();
 
-  const [post, setPost] = useState(null);
-  const [currentImgIndex, setCurrentImgIndex] = useState(0);
-  const [liked, setLiked] = useState(false);
-  const [comments, setComments] = useState([]);
-  const [newComment, setNewComment] = useState("");
+  // Estados principales
+  const [post, setPost] = useState(null); 
+  const [currentImgIndex, setCurrentImgIndex] = useState(0); // Imagen seleccionada del carrusel
+  const [liked, setLiked] = useState(false); 
+  const [comments, setComments] = useState([]); 
+  const [newComment, setNewComment] = useState(""); 
 
+  // Usuario actual desde localStorage
   const storedUser = JSON.parse(localStorage.getItem("user"));
   const currentUserId = storedUser?.id || storedUser?._id;
 
-  // ===============================
-  // 🔥 FUNCIÓN: poblar comentarios
-  // ===============================
+  // Información del usuario
   const populateComments = async (rawComments) => {
     const enriched = [];
 
     for (const c of rawComments) {
       if (typeof c.user_id === "string") {
-        // Necesita populate
         try {
           const res = await fetch(`${API_URL}/api/users/${c.user_id}`);
           const user = await res.json();
@@ -35,16 +34,14 @@ export default function UnicReel() {
           enriched.push({ ...c, user_id: { username: "usuario" } });
         }
       } else {
-        enriched.push(c); // ya viene poblado
+        enriched.push(c);
       }
     }
 
     return enriched;
   };
 
-  // ===============================
-  // 📌 Cargar post
-  // ===============================
+  // Cargar Post
   useEffect(() => {
     const fetchPost = async () => {
       try {
@@ -54,7 +51,7 @@ export default function UnicReel() {
         setPost(data);
         setLiked(data.likes?.includes(currentUserId) || false);
 
-        // populate manual
+        // Cargar comentarios
         const populated = await populateComments(data.comentarios || []);
         setComments(populated);
       } catch (err) {
@@ -63,11 +60,9 @@ export default function UnicReel() {
     };
 
     fetchPost();
-  }, [id]); // ✅ Limpio → NO error ESLint
+  }, [id]);
 
-  // ===============================
-  // ❤️ Like
-  // ===============================
+  // Función para dar o quitar like
   const handleLike = async () => {
     try {
       const res = await fetch(`${API_URL}/api/posts/${id}/like`, {
@@ -77,8 +72,9 @@ export default function UnicReel() {
       });
 
       const data = await res.json();
-      setLiked(data.message === "Like añadido");
+      setLiked(data.message === "Like añadido"); // Actualizar estado de like
 
+      // Actualizar la lista de likes del post
       setPost((prev) => ({
         ...prev,
         likes:
@@ -91,9 +87,7 @@ export default function UnicReel() {
     }
   };
 
-  // ===============================
-  // 💬 Comentario
-  // ===============================
+  // Función para crear un nuevo comentario
   const handleComment = async () => {
     if (!newComment.trim()) return;
 
@@ -106,26 +100,25 @@ export default function UnicReel() {
 
       const data = await res.json();
 
-      // El backend SÍ devuelve comentarios poblados
+      // Comentarios con info del usuario
       const populated = await populateComments(data.comentarios);
-
       setComments(populated);
-      setNewComment("");
+      setNewComment(""); // Limpiar input
     } catch (err) {
       console.error(err);
     }
   };
 
-  // ================================
-  // 🔄 Cambiar imagen
-  // ================================
+  // Función para pasar a la siguiente imagen del carrusel
   const nextImage = () => {
     if (!post?.imagenes?.length) return;
     setCurrentImgIndex((prev) => (prev + 1) % post.imagenes.length);
   };
 
+  // Mostrar "Cargando..."
   if (!post) return <p>Cargando...</p>;
 
+  // Mostrar en el carrusel
   const images =
     post.imagenes?.length > 0
       ? post.imagenes
@@ -151,7 +144,7 @@ export default function UnicReel() {
         )}
       </div>
 
-      {/* INFORMACIÓN */}
+      {/* INFORMACIÓN DEL POST */}
       <div className="unic-reel-info">
         <div className="reel-user">
           <strong>@{post.user_id?.name || post.user_id?.username}</strong>
@@ -159,6 +152,7 @@ export default function UnicReel() {
 
         <p className="reel-caption">{post.contenido}</p>
 
+        {/* Hashtags */}
         {post.hashtags?.length > 0 && (
           <div className="reel-hashtags">
             {post.hashtags.map((h, i) => (
@@ -172,6 +166,7 @@ export default function UnicReel() {
 
       {/* ACCIONES */}
       <div className="unic-reel-actions">
+        {/* Botón de like */}
         <button onClick={handleLike} className={`heart-btn ${liked ? "liked" : ""}`}>
           {liked ? "❤️" : "🤍"} {post.likes?.length || 0}
         </button>
@@ -181,6 +176,7 @@ export default function UnicReel() {
       <div className="unic-reel-comments">
         <h3>Comentarios</h3>
 
+        {/* Lista de comentarios */}
         <div className="comment-list">
           {comments.map((c, i) => (
             <p key={i}>
@@ -190,6 +186,7 @@ export default function UnicReel() {
           ))}
         </div>
 
+        {/* Nuevo comentario */}
         <div className="comment-input">
           <input
             type="text"

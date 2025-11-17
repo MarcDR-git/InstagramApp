@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 
 
 
-// 📍 Registro
+// Registro
 router.post("/", async (req, res) => {
   const { username, email, password } = req.body;
   if (!username || !email || !password)
@@ -45,7 +45,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// 📍 Login
+// Login
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password)
@@ -80,14 +80,14 @@ router.post("/login", async (req, res) => {
 // GET all users
 router.get('/', async (req, res) => {
   try {
-    const users = await User.find({}, 'username email name profileImage'); // solo campos esenciales
+    const users = await User.find({}, 'username email name profileImage');
     res.json(users);
   } catch (err) {
     console.error("Error al obtener todos los usuarios:", err);
     res.status(500).json({ message: "Error al obtener todos los usuarios" });
   }
 });
-// ✅ Nueva ruta: Buscar usuarios
+// Buscar usuarios
 router.get("/search", async (req, res) => {
   const { query } = req.query;
 
@@ -96,7 +96,7 @@ router.get("/search", async (req, res) => {
   try {
     const users = await User.find(
       { username: { $regex: query, $options: "i" } },
-      { username: 1, email: 1, name: 1, profileImage: 1 } // 🔹 campos extra
+      { username: 1, email: 1, name: 1, profileImage: 1 } 
     ).limit(10);
 
     res.json(users);
@@ -106,8 +106,7 @@ router.get("/search", async (req, res) => {
   }
 });
 
-// ✅ Nueva ruta alternativa: obtener usuarios que sigue un usuario usando query param
-// GET /api/users/following?userId=<id>
+// Obtener usuarios Following
 router.get("/following", async (req, res) => {
   const { userId } = req.query;
 
@@ -122,7 +121,6 @@ router.get("/following", async (req, res) => {
       return res.status(404).json({ message: "Usuario no encontrado" });
     }
 
-    // devolvemos la lista 'following' poblada
     res.json(user.following);
   } catch (err) {
     console.error("Error al obtener usuarios seguidos (following):", err);
@@ -130,12 +128,11 @@ router.get("/following", async (req, res) => {
   }
 });
 
-// ✅ Obtener la lista de usuarios que sigue un usuario
+// Obtener la lista de usuarios que sigue un usuario
 router.get("/:id/following", async (req, res) => {
   const { id } = req.params;
 
   try {
-    // populate para traer los datos de los usuarios seguidos
     const user = await User.findById(id).populate("following", "username email");
 
     if (!user) {
@@ -149,7 +146,7 @@ router.get("/:id/following", async (req, res) => {
   }
 });
 
-// ✅ Seguir / dejar de seguir a un usuario
+// Seguir / dejar de seguir a un usuario
 router.post("/:id/follow", async (req, res) => {
   const { id } = req.params; // usuario a seguir
   const { userId } = req.body; // usuario que realiza la acción
@@ -167,7 +164,6 @@ router.post("/:id/follow", async (req, res) => {
     const alreadyFollowing = userToFollow.followers.includes(userId);
 
     if (alreadyFollowing) {
-      // 👇 Si ya lo sigue, se elimina de seguidores y seguidos
       userToFollow.followers = userToFollow.followers.filter(
         (followerId) => followerId.toString() !== userId
       );
@@ -178,7 +174,6 @@ router.post("/:id/follow", async (req, res) => {
       await currentUser.save();
       return res.json({ message: "Dejaste de seguir a este usuario", following: false });
     } else {
-      // 👇 Si no lo sigue, se agrega a ambos arrays
       userToFollow.followers.push(userId);
       currentUser.following.push(id);
       await userToFollow.save();
@@ -191,7 +186,7 @@ router.post("/:id/follow", async (req, res) => {
   }
 });
 
-// ✅ Obtener perfil de un usuario (para el Perfil.js)
+// Obtener perfil de un usuario
 router.get("/:id", async (req, res) => {
   const { id } = req.params;
 
@@ -220,7 +215,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// ✅ Actualizar perfil del usuario
+// Actualizar perfil del usuario
 router.put("/:id", async (req, res) => {
   const { id } = req.params;
   const { name, description, profileImage } = req.body;

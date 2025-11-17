@@ -4,19 +4,19 @@ import "./cssSearch.css";
 import "./general.css";
 
 function Search({ setPage }) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
-  const [searchType, setSearchType] = useState("users"); // "users" | "posts" | "hashtags" | "following"
-  const [lastSearch, setLastSearch] = useState(""); // Para guardar última búsqueda
+  const [query, setQuery] = useState(""); 
+  const [results, setResults] = useState([]); 
+  const [searchType, setSearchType] = useState("users");
+  const [lastSearch, setLastSearch] = useState(""); // Guarda la última búsqueda realizada
 
-  const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-  const navigate = useNavigate();
+  const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000"; 
+  const navigate = useNavigate(); 
 
-  // Usuario actual
+  // Usuario actual desde localStorage
   const storedUser = JSON.parse(localStorage.getItem("user"));
   const currentUserId = storedUser?.id || storedUser?._id;
 
-  // Limpiar resultados al cambiar tipo de búsqueda
+  // Limpiar resultados y query al cambiar el tipo de búsqueda
   useEffect(() => {
     setResults([]);
     setQuery("");
@@ -33,6 +33,7 @@ function Search({ setPage }) {
       try {
         let endpoint = "";
 
+        // Definir endpoint según el tipo de búsqueda
         if (searchType === "users") {
           endpoint = `${API_URL}/api/users/search?query=${encodeURIComponent(query)}`;
         } else if (searchType === "posts") {
@@ -59,7 +60,7 @@ function Search({ setPage }) {
           localStorage.setItem(`lastSearch_${searchType}`, query);
         }
 
-        // Marcar isFollowing si corresponde
+        // Marcar si se siguen o no
         if (searchType === "users" || searchType === "following") {
           const followingRes = await fetch(`${API_URL}/api/users/following?userId=${currentUserId}`);
           const followingData = await followingRes.json();
@@ -67,7 +68,7 @@ function Search({ setPage }) {
 
           const processed = data.map(u => ({
             ...u,
-            isFollowing: followingIds.includes(u._id),
+            isFollowing: followingIds.includes(u._id), // Marcar si el usuario actual sigue a este usuario
           }));
           setResults(processed);
         } else {
@@ -82,7 +83,7 @@ function Search({ setPage }) {
     return () => clearTimeout(delay);
   }, [query, searchType, currentUserId, API_URL]);
 
-  // Seguir / dejar de seguir
+  // Función para seguir o dejar de seguir a un usuario
   const handleFollow = async (targetUserId) => {
     try {
       if (!currentUserId) {
@@ -97,6 +98,7 @@ function Search({ setPage }) {
       });
 
       const data = await response.json();
+      // Actualizar el estado de los resultados
       setResults((prev) =>
         prev.map((u) =>
           u._id === targetUserId ? { ...u, isFollowing: data.following } : u
@@ -143,13 +145,13 @@ function Search({ setPage }) {
     }
   };
 
-  // Ejecutar la última búsqueda
+  // Ejecutar la última búsqueda guardada
   const handleLastSearch = () => {
     const savedQuery = localStorage.getItem(`lastSearch_${searchType}`);
     if (savedQuery) setQuery(savedQuery);
   };
 
-  // Redireccionar al UnicReel
+  // Redirigir a un post individual (UnicReel)
   const handlePostClick = (postId) => {
     navigate(`/unicreel/${postId}`);
   };
@@ -158,9 +160,11 @@ function Search({ setPage }) {
     <div className="buscador-container">
       {/* HEADER */}
       <header className="buscador-header">
+        {/* Botón para volver a home */}
         <div className="back-icon" onClick={() => navigate("/home")}>←</div>
         {searchType !== "following" && (
           <>
+            {/* Input de búsqueda */}
             <input
               type="text"
               placeholder={`Buscar ${
@@ -177,7 +181,9 @@ function Search({ setPage }) {
               onChange={(e) => setQuery(e.target.value)}
             />
             <div className="extra-buttons">
+              {/* Mostrar todos los registros */}
               <button onClick={handleShowAll}>Mostrar todos</button>
+              {/* Ejecutar última búsqueda si existe */}
               {localStorage.getItem(`lastSearch_${searchType}`) && (
                 <button onClick={handleLastSearch}>Última búsqueda</button>
               )}
@@ -186,7 +192,7 @@ function Search({ setPage }) {
         )}
       </header>
 
-      {/* TOGGLE */}
+      {/* TOGGLE DE TIPOS DE BÚSQUEDA */}
       <div className="toggle-container">
         <div className="toggle-group">
           <button
@@ -241,6 +247,7 @@ function Search({ setPage }) {
               results.map((item) =>
                 searchType === "users" || searchType === "following" ? (
                   <div key={item._id} className="reciente-item">
+                    {/* Link al perfil del usuario */}
                     <Link
                       to={`/perfil/${item._id}`}
                       className="reciente-info-link"
@@ -256,6 +263,7 @@ function Search({ setPage }) {
                         <span className="nombre">{item.name || item.email}</span>
                       </div>
                     </Link>
+                    {/* Botón seguir y dejar de seguir */}
                     {item._id !== currentUserId && (
                       <button
                         className="seguir-btn"
@@ -266,6 +274,7 @@ function Search({ setPage }) {
                     )}
                   </div>
                 ) : (
+                  // Mostrar posts
                   <div
                     key={item._id}
                     className="post-item"

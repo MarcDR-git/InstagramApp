@@ -13,13 +13,13 @@ const Home = () => {
   const heartsRef = useRef({});
   const navigate = useNavigate();
 
-  // 🔹 Logout
+  // Logout: limpiar localStorage y redirigir
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/");
   };
 
-  // 🔹 Cargar usuario y posts
+  // Cargar usuario y posts al montar componente
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
@@ -35,7 +35,7 @@ const Home = () => {
         const data = await res.json();
         setPosts(data);
 
-        // Inicializa índice del carrusel
+        // Inicializar índice del carrusel de cada post
         const initialIndex = {};
         data.forEach((p) => (initialIndex[p._id] = 0));
         setCarouselIndex(initialIndex);
@@ -47,7 +47,7 @@ const Home = () => {
     fetchPosts();
   }, [navigate]);
 
-  // ❤️ Toggle Like
+  // Añadir o quitar like a un post
   const toggleLike = async (postId) => {
     if (!user) return;
 
@@ -60,6 +60,7 @@ const Home = () => {
 
       const data = await res.json();
 
+      // Actualizar posts localmente según respuesta del servidor
       setPosts((prevPosts) =>
         prevPosts.map((p) =>
           p._id === postId
@@ -83,23 +84,16 @@ const Home = () => {
     }
   };
 
-  // 💫 Doble click efecto corazón
+  // Doble click efecto corazón sobre imagen
   const handleDoubleClick = (postId) => {
     const heart = heartsRef.current[postId];
     if (!heart) return;
-    heart.classList.add("show");
+    heart.classList.add("show"); 
     toggleLike(postId);
-    setTimeout(() => heart.classList.remove("show"), 800);
+    setTimeout(() => heart.classList.remove("show"), 800); 
   };
 
-  // 🚀 Carrusel de imágenes
-  const prevImage = (postId) => {
-    setCarouselIndex((prev) => {
-      const total = posts.find((p) => p._id === postId)?.imagenes?.length || 1;
-      return { ...prev, [postId]: prev[postId] > 0 ? prev[postId] - 1 : total - 1 };
-    });
-  };
-
+  // Pasar a la siguiente imagen
   const nextImage = (postId) => {
     setCarouselIndex((prev) => {
       const total = posts.find((p) => p._id === postId)?.imagenes?.length || 1;
@@ -107,7 +101,7 @@ const Home = () => {
     });
   };
 
-  // 🔗 Compartir post
+  // Compartir post
   const sharePost = (postId) => {
     const url = `${window.location.origin}/unicreel/${postId}`;
     navigator.clipboard.writeText(url)
@@ -115,7 +109,7 @@ const Home = () => {
       .catch(() => alert("Error al copiar el link"));
   };
 
-  // 🔹 Redirigir a UnicReel
+  // Redirigir a vista de post individual
   const goToUnicReel = (postId) => {
     navigate(`/unicreel/${postId}`);
   };
@@ -158,6 +152,7 @@ const Home = () => {
               <div className="post-card" key={post._id}>
                 {/* HEADER POST */}
                 <div className="post-header">
+                  {/* Avatar */}
                   <div className="user-avatar">
                     {post.user_id?.profileImage ? (
                       <img
@@ -171,6 +166,8 @@ const Home = () => {
                       </div>
                     )}
                   </div>
+
+                  {/* Nombre y ubicación */}
                   <div className="user-name-location">
                     <div className="user-name">
                       {post.user_id?.name || post.user_id?.username || "usuario"}
@@ -196,7 +193,7 @@ const Home = () => {
                   </div>
                 </div>
 
-                {/* IMAGEN / CARRUSEL */}
+                {/* IMAGEN y CARRUSEL */}
                 <div className="img-wrapper">
                   <div className="carousel-wrapper" onClick={() => goToUnicReel(post._id)}>
                     <img
@@ -214,6 +211,7 @@ const Home = () => {
                       </button>
                     </>
                   )}
+                  {/* like */}
                   <div
                     className="heart-overlay"
                     ref={(el) => (heartsRef.current[post._id] = el)}
@@ -252,23 +250,13 @@ const Home = () => {
         )}
       </div>
 
-      {/* FOOTER */}
+      {/* FOOTER NAVEGACIÓN */}
       <footer className="perfil-footer">
-        <Link to="/home" className="footer-icon">
-          🏠
-        </Link>
-        <Link to="/search" className="footer-icon">
-          🔍
-        </Link>
-        <Link to="/post" className="footer-icon center">
-          ➕
-        </Link>
-        <Link to="/reels" className="footer-icon">
-          🎞️
-        </Link>
-        <Link to="/perfil" className="footer-icon">
-          👤
-        </Link>
+        <Link to="/home" className="footer-icon">🏠</Link>
+        <Link to="/search" className="footer-icon">🔍</Link>
+        <Link to="/post" className="footer-icon center">➕</Link>
+        <Link to="/reels" className="footer-icon">🎞️</Link>
+        <Link to="/perfil" className="footer-icon">👤</Link>
       </footer>
     </div>
   );
