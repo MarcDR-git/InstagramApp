@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import "./cssPerfil.css";
 import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-
 const avatarOptions = [
   "/avatars/avatar1.png",
   "/avatars/avatar2.png",
@@ -15,18 +14,22 @@ const avatarOptions = [
 ];
 
 const Perfil = () => {
-  const [posts, setPosts] = useState([]);
-  const [user, setUser] = useState(null);
-  const [followersCount, setFollowersCount] = useState(0);
-  const [followingCount, setFollowingCount] = useState(0);
-  const [activeTab, setActiveTab] = useState("publicaciones");
-  const [showEditModal, setShowEditModal] = useState(false);
+  // Estados principales
+  const [posts, setPosts] = useState([]); 
+  const [user, setUser] = useState(null); 
+  const [followersCount, setFollowersCount] = useState(0); 
+  const [followingCount, setFollowingCount] = useState(0); 
+  const [activeTab, setActiveTab] = useState("publicaciones"); // Tab activo (publicaciones o etiquetas)
+  const [showEditModal, setShowEditModal] = useState(false); 
   const [editData, setEditData] = useState({
     name: "",
     description: "",
     profileImage: "",
-  });
+  }); 
 
+  const navigate = useNavigate();
+
+  //Cargar datos del usuario desde localStorage
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
@@ -39,6 +42,7 @@ const Perfil = () => {
     fetchPosts(storedUser.id, "publicaciones");
   }, []);
 
+  // Obtener datos del usuario
   const fetchUserData = async (userId) => {
     try {
       const res = await fetch(`${API_URL}/api/users/${userId}`);
@@ -57,6 +61,7 @@ const Perfil = () => {
     }
   };
 
+  // Obtener publicaciones según la pestaña activa
   const fetchPosts = async (userId, tab) => {
     try {
       let url = "";
@@ -73,15 +78,18 @@ const Perfil = () => {
     }
   };
 
+  // Cambiar la pestaña activa y cargar los posts correspondientes
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     if (user) fetchPosts(user.id, tab);
   };
 
+  // Mostrar edición
   const handleEditClick = () => {
     setShowEditModal(true);
   };
 
+  // Guardar cambios del perfil
   const handleSave = async () => {
     try {
       const res = await fetch(`${API_URL}/api/users/${user.id}`, {
@@ -104,16 +112,23 @@ const Perfil = () => {
     }
   };
 
+  // Navegar a un post específico
+  const handlePostClick = (postId) => {
+    navigate(`/unicreel/${postId}`);
+  };
+
   if (!user) return <p>Cargando usuario...</p>;
 
   return (
     <div className="perfil-container">
+      {/* HEADER */}
       <header className="perfil-header">
         <div className="app-navbar">
           <div className="settings-icon" onClick={handleEditClick}>⚙️</div>
         </div>
 
         <div className="header-top">
+          {/* Foto de perfil */}
           <div className="foto-perfil-wrapper">
             <div
               className="foto-perfil"
@@ -125,11 +140,13 @@ const Perfil = () => {
             ></div>
           </div>
 
+          {/* Información del usuario */}
           <div className="datos-usuario">
       
             <span className="nombre-texto">{editData.name || user.email}</span>
             <h2 className="nombre-usuario">@{user.username}</h2>
 
+            {/* Contadores de publicaciones, seguidores y seguidos */}
             <div className="contadores-grid">
               <div className="contador-item">
                 <span className="numero">{posts.length}</span>
@@ -152,7 +169,7 @@ const Perfil = () => {
         </div>
       </header>
 
-      {/* TABS */}
+      {/* TABS para cambiar entre publicaciones y etiquetas */}
       <nav className="perfil-tabs">
         <button
           className={`tab ${activeTab === "publicaciones" ? "activa" : ""}`}
@@ -172,13 +189,14 @@ const Perfil = () => {
       <section className="perfil-grid">
         {posts.length > 0 ? (
           posts.map((post) => (
-            <div key={post._id} className="post-item">
+            <div
+              key={post._id}
+              className="post-item"
+              onClick={() => handlePostClick(post._id)}
+              style={{ cursor: "pointer" }}
+            >
               <img
-                src={
-                  post.imagenes && post.imagenes.length > 0
-                    ? post.imagenes[0]
-                    : "https://via.placeholder.com/300"
-                }
+                src={post.imagenes && post.imagenes.length > 0 ? post.imagenes[0] : "https://via.placeholder.com/300"}
                 alt={post.titulo}
                 className="post-img"
               />

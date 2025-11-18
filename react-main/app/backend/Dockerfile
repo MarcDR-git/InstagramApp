@@ -16,7 +16,6 @@ COPY . .
 # Dar permisos al usuario
 RUN chown -R appuser:appuser /home/appuser/app
 
-# Cambiar al usuario sin root
 USER appuser
 
 EXPOSE 5000

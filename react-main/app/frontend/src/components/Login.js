@@ -1,34 +1,50 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './cssLogin.css';
-import Register from './Register';
 import './general.css';
 
-
 function Login() {
+  // Formulario
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [shakeField, setShakeField] = useState('');
-  const [showRegister, setShowRegister] = useState(false);
+  const navigate = useNavigate();
 
-  // URL del backend según entorno
   const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
-  const triggerShake = (field) => { setShakeField(field); setTimeout(() => setShakeField(''), 300); };
+  // Actualizar estado al escribir en los inputs
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  // Activar animación
+  const triggerShake = (field) => {
+    setShakeField(field);
+    setTimeout(() => setShakeField(''), 300);
+  };
+
+  // Login
   const handleLogin = async () => {
     setError('');
 
-    if (!formData.username.trim()) { setError('El campo "username" no puede estar vacío.'); triggerShake('username'); return; }
-    if (!formData.password) { setError('El campo "password" no puede estar vacío.'); triggerShake('password'); return; }
+    // Validaciones
+    if (!formData.username.trim()) {
+      setError('El campo "username" no puede estar vacío.');
+      triggerShake('username');
+      return;
+    }
+    if (!formData.password) {
+      setError('El campo "password" no puede estar vacío.');
+      triggerShake('password');
+      return;
+    }
 
     try {
-      // Hacemos fetch al endpoint de login
+      // Llamada a la API para login
       const response = await fetch(`${API_URL}/api/users/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: formData.username, // asumimos que login usa email como en backend
+          email: formData.username,
           password: formData.password
         })
       });
@@ -40,36 +56,33 @@ function Login() {
         return;
       }
 
-      // Login correcto
-      // 🔹 Guardar datos del usuario en localStorage
+      // Login exitoso
       localStorage.setItem('user', JSON.stringify(data.user));
-
       alert(`Login exitoso 👏 Bienvenido ${data.user.username}`);
       setFormData({ username: '', password: '' });
 
-      // 🔹 Redirigir al perfil
-      window.location.href = '/perfil'; // Cambia si usas React Router
+      navigate('/perfil');
     } catch (err) {
       console.error(err);
       setError('No se pudo conectar con el servidor.');
     }
   };
 
-  if (showRegister) return <Register />;
-
   return (
     <div className="register-container">
       <h2>Iniciar Sesión</h2>
       <form onSubmit={(e) => e.preventDefault()}>
+        {/* Input para username y email */}
         <label>Username / Email</label>
         <input
           name="username"
           type="text"
           value={formData.username}
           onChange={handleChange}
-          className={`input-field ${shakeField === 'username' ? 'shake' : ''}`}
+          className={`input-field ${shakeField === 'username' ? 'shake' : ''}`} 
         />
 
+        {/* Input para password */}
         <label>Password</label>
         <input
           name="password"
@@ -79,15 +92,18 @@ function Login() {
           className={`input-field ${shakeField === 'password' ? 'shake' : ''}`}
         />
 
+        {/* Botón de login */}
         <button type="button" onClick={handleLogin}>Login</button>
       </form>
 
+      {/* Mostrar error si existe */}
       {error && <div style={{ color: 'red' }}>{error}</div>}
 
+      {/* Link para registrarse */}
       <p className="register-link" style={{color:'black'}}>
         ¿No tienes aún una cuenta?{' '}
         <button
-          onClick={() => setShowRegister(true)}
+          onClick={() => navigate('/register')} 
           style={{
             color: '#007bff',
             background: 'none',
@@ -100,6 +116,7 @@ function Login() {
         </button>
       </p>
 
+      {/* Términos y condiciones */}
       <p className="terms">
         Al iniciar sesión aceptas los{' '}
         <a href="#" style={{ color: '#007bff', textDecoration: 'none' }}>
@@ -108,6 +125,7 @@ function Login() {
         de la plataforma.
       </p>
 
+      {/* Footer */}
       <footer>© 2025 Instagram</footer>
     </div>
   );

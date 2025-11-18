@@ -13,8 +13,8 @@ app.get('/public/ping', (req, res) => res.json({ ok: true, t: Date.now() }));
 
 const server = https.createServer({
   key, cert, ca,
-  requestCert: false,        // ← posa-ho a true per mTLS
-  rejectUnauthorized: false  // ← en prod, true + validació estricta
+  requestCert: false,        
+  rejectUnauthorized: false  
 }, app);
 
 server.listen(5000, () => {

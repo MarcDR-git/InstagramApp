@@ -4,10 +4,10 @@ require("dotenv").config();
 
 const app = express();
 
-// ✅ Middleware para JSON (debe ir antes de las rutas)
+// Middleware para JSON
 app.use(express.json());
 
-// ✅ CORS (opcional)
+// CORS 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
@@ -16,23 +16,23 @@ app.use((req, res, next) => {
   next();
 });
 
-// ✅ Conectar a MongoDB
+// Conectar a MongoDB
 connectDB();
 
-// ✅ Servir archivos subidos (antes de las rutas)
+// Servir archivos subidos
 app.use('/uploads', express.static('uploads'));
 
-// ✅ Importar rutas
+// Importar rutas
 const userRoutes = require("./routes/users");
 const postRoutes = require("./routes/post");
 
-// ✅ Usar las rutas
+// Usar las rutas
 app.use("/api/users", userRoutes);
 app.use("/api/posts", postRoutes);
 
-// ✅ Ruta base
+// Ruta base
 app.get("/", (req, res) => res.send("Servidor API funcionando 🚀"));
 
-// ✅ Iniciar servidor
+// Iniciar servidor
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => console.log(`🚀 Servidor en puerto ${PORT}`));

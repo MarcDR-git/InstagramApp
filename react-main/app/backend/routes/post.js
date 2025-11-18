@@ -10,7 +10,6 @@ router.get('/search', async (req, res) => {
       return res.json([]);
     }
 
-    // Buscar por título o contenido
     const posts = await Post.find({
       $or: [
         { titulo: { $regex: query, $options: "i" } },
@@ -25,7 +24,7 @@ router.get('/search', async (req, res) => {
   }
 });
 
-// 🔹 Buscar posts por hashtag específico
+// Buscar posts por hashtag específico
 router.get("/searchByHashtag", async (req, res) => {
   try {
     const { hashtag } = req.query;
@@ -112,10 +111,10 @@ router.post('/', async (req, res) => {
     titulo,
     contenido,
     user_id,
-    imagenes: Array.isArray(imagenes) ? imagenes : [], // aseguramos array
+    imagenes: Array.isArray(imagenes) ? imagenes : [],
     hashtags: Array.isArray(hashtags) ? hashtags : [],
     ubicacion: ubicacion || null,
-    etiquetas: Array.isArray(etiquetas) ? etiquetas : [] // aseguramos array
+    etiquetas: Array.isArray(etiquetas) ? etiquetas : []
   });
 
   try {
@@ -167,7 +166,7 @@ router.delete('/:id', async (req, res) => {
 
 module.exports = router;
 
-//Like/unlike
+//Like o unlike
 router.post('/:postId/like', async (req, res) => {
   try {
     const { user_id } = req.body;
@@ -206,7 +205,6 @@ router.post('/:postId/comentarios', async (req, res) => {
     post.comentarios.push({ user_id, texto });
     await post.save();
 
-    // Populate los comentarios para devolverlos ya con nombre real
     await post.populate('comentarios.user_id', 'username name profileImage');
 
     res.status(201).json({ message: 'Comentario añadido', comentarios: post.comentarios });

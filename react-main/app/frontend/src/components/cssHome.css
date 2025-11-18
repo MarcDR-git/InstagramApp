@@ -25,7 +25,6 @@ html {
   min-height: 100vh;
   height: 100%;
   padding-top: 77px;
-  /* según tus cambios */
   padding-bottom: 89px;
 }
 
@@ -135,10 +134,11 @@ html {
   justify-content: center;
 }
 
+/* ======================== POST IMG ======================== */
 .post-img {
-  width: auto;
-max-width: 100%;
-object-fit: contain;
+  width: 100px;
+  border-radius: 6px;
+  transition: 0.3s;
 }
 
 .carousel-btn {
@@ -217,7 +217,6 @@ object-fit: contain;
   color: var(--color-primario);
 }
 
-/* ======================== FOOTER ======================== */
 .perfil-footer {
   position: fixed;
   bottom: 0;
