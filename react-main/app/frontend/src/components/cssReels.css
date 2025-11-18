@@ -35,27 +35,42 @@
    /* 
       Cada Reel individual
        */
+   /* Reel individual */
    .reel {
-     width: 75%;
-     max-width: 900px;
-     height: 90vh;
-     margin: 20px auto;
-     scroll-snap-align: start;
-     display: block;
-     position: relative;
-     border-radius: 20px;
-     overflow: hidden;
-     box-shadow: 0 0 35px rgba(187,134,252,0.5);
-   }
-   
-   .reel-video {
-     width: 100%;
-     height: 100%;
-     object-fit: cover;
-     filter: brightness(0.85);
-     border-radius: 20px;
-   }
-   
+    width: 800px;          /* Anchura fija mayor */
+    max-width: 95%;        /* Para pantallas pequeñas */
+    min-width: 300px;      /* Evita que colapse en móviles */
+    height: 90vh;           /* Altura predefinida */
+    min-height: 400px;      /* Altura mínima si no hay imagen */
+    margin: 50px auto;
+    scroll-snap-align: start;
+    display: block;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 35px rgba(187,134,252,0.5);
+    background-color: #1a1a2e; /* Fondo si no hay imagen */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+/* Imagen del reel */
+.reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.85);
+  border-radius: 20px;
+  display: block;
+}
+
+/* Placeholder si no hay imagen */
+.reel img[src*="placeholder.com"] {
+  object-fit: contain;
+  filter: brightness(1);
+}
+
    /* 
       Overlay del Reel
        */

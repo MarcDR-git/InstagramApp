@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./cssHome.css";
+import "./general.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
@@ -10,19 +11,20 @@ const Home = () => {
   const [likes, setLikes] = useState({});
   const [carouselIndex, setCarouselIndex] = useState({});
   const heartsRef = useRef({});
+  const navigate = useNavigate();
 
-  // Logout
+  // Logout: limpiar localStorage y redirigir
   const handleLogout = () => {
-    localStorage.removeItem('user');
-    window.location.href = '/';
+    localStorage.removeItem("user");
+    navigate("/");
   };
 
-  // Carga de usuario y posts
+  // Cargar usuario y posts al montar componente
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     if (!storedUser) {
       alert("Debes iniciar sesión primero");
-      window.location.href = "/";
+      navigate("/");
       return;
     }
     setUser(storedUser);
@@ -33,8 +35,9 @@ const Home = () => {
         const data = await res.json();
         setPosts(data);
 
+        // Inicializar índice del carrusel de cada post
         const initialIndex = {};
-        data.forEach((p) => { initialIndex[p._id] = 0; });
+        data.forEach((p) => (initialIndex[p._id] = 0));
         setCarouselIndex(initialIndex);
       } catch (error) {
         console.error("Error al cargar publicaciones:", error);
@@ -42,18 +45,22 @@ const Home = () => {
     };
 
     fetchPosts();
-  }, []);
+  }, [navigate]);
 
-  // Toggle like
+  // Añadir o quitar like a un post
   const toggleLike = async (postId) => {
     if (!user) return;
+
     try {
       const res = await fetch(`${API_URL}/api/posts/${postId}/like`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ user_id: user.id }),
       });
+
       const data = await res.json();
+
+      // Actualizar posts localmente según respuesta del servidor
       setPosts((prevPosts) =>
         prevPosts.map((p) =>
           p._id === postId
@@ -67,6 +74,7 @@ const Home = () => {
             : p
         )
       );
+
       setLikes((prev) => ({
         ...prev,
         [postId]: data.message === "Like añadido",
@@ -76,93 +84,75 @@ const Home = () => {
     }
   };
 
-  // Corazón en doble click
-  const handleDoubleClick = (id) => {
-    const heart = heartsRef.current[id];
+  // Doble click efecto corazón sobre imagen
+  const handleDoubleClick = (postId) => {
+    const heart = heartsRef.current[postId];
     if (!heart) return;
-    heart.classList.add("show");
-    toggleLike(id);
-    setTimeout(() => heart.classList.remove("show"), 800);
+    heart.classList.add("show"); 
+    toggleLike(postId);
+    setTimeout(() => heart.classList.remove("show"), 800); 
   };
 
-  // Carousel
-  const prevImage = (postId) => {
-    setCarouselIndex((prev) => {
-      const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
-      return { ...prev, [postId]: prev[postId] > 0 ? prev[postId] - 1 : total - 1 };
-    });
-  };
+  // Pasar a la siguiente imagen
   const nextImage = (postId) => {
     setCarouselIndex((prev) => {
-      const total = posts.find(p => p._id === postId)?.imagenes?.length || 1;
+      const total = posts.find((p) => p._id === postId)?.imagenes?.length || 1;
       return { ...prev, [postId]: (prev[postId] + 1) % total };
     });
   };
 
   // Compartir post
-  const sharePost = (link) => {
-    navigator.clipboard.writeText(link).then(() => alert("Link copiado"));
+  const sharePost = (postId) => {
+    const url = `${window.location.origin}/unicreel/${postId}`;
+    navigator.clipboard.writeText(url)
+      .then(() => alert("Link copiado al portapapeles"))
+      .catch(() => alert("Error al copiar el link"));
   };
 
-  // ===== Ajuste dinámico del padding superior e inferior del feed =====
-  useEffect(() => {
-    const adjustFeedPadding = () => {
-      const header = document.querySelector('.header-placeholder');
-      const footer = document.querySelector('.perfil-footer');
-      const feed = document.querySelector('.feed-container');
-      if (header && footer && feed) {
-        const headerHeight = header.offsetHeight;
-        const footerHeight = footer.offsetHeight;
-
-        feed.style.paddingTop = `${headerHeight + 8}px`; // margen extra opcional
-        feed.style.paddingBottom = `${footerHeight + 8}px`;
-      }
-    };
-
-    adjustFeedPadding();
-    window.addEventListener('resize', adjustFeedPadding);
-    return () => window.removeEventListener('resize', adjustFeedPadding);
-  }, []);
-
-  // Forzar scroll al top al cargar Home
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
+  // Redirigir a vista de post individual
+  const goToUnicReel = (postId) => {
+    navigate(`/unicreel/${postId}`);
+  };
 
   if (!user) return <p>Cargando usuario...</p>;
 
   return (
     <div className="app-container">
+      {/* HEADER */}
       <div className="header-placeholder">
         <h1>Instagram</h1>
         <button
           className="btn-neon logout-btn"
           onClick={handleLogout}
-          style={{ 
+          style={{
             flex: "left",
-            fontSize: "0.8rem",      
-            padding: "2px 4px",      
+            fontSize: "0.8rem",
+            padding: "2px 4px",
             marginLeft: "20px",
-            minWidth: "auto",         
-            width: "auto",            
-            height: "24px"            
+            minWidth: "auto",
+            width: "auto",
+            height: "24px",
           }}
         >
           Logout
         </button>
       </div>
 
+      {/* FEED */}
       <div className="feed-container">
         {posts.length > 0 ? (
           posts.map((post) => {
-            const images = post.imagenes && post.imagenes.length > 0
-              ? post.imagenes
-              : [post.url_imagen || "https://via.placeholder.com/600"];
+            const images =
+              post.imagenes && post.imagenes.length > 0
+                ? post.imagenes
+                : [post.url_imagen || "https://via.placeholder.com/600"];
             const currentImgIndex = carouselIndex[post._id] || 0;
 
             return (
               <div className="post-card" key={post._id}>
+                {/* HEADER POST */}
                 <div className="post-header">
+                  {/* Avatar */}
                   <div className="user-avatar">
                     {post.user_id?.profileImage ? (
                       <img
@@ -176,6 +166,8 @@ const Home = () => {
                       </div>
                     )}
                   </div>
+
+                  {/* Nombre y ubicación */}
                   <div className="user-name-location">
                     <div className="user-name">
                       {post.user_id?.name || post.user_id?.username || "usuario"}
@@ -183,10 +175,16 @@ const Home = () => {
                     {post.ubicacion && (
                       <div className="post-location">
                         <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(post.ubicacion)}`}
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            post.ubicacion
+                          )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ fontSize: "0.8rem", color: "#00f", textDecoration: "underline" }}
+                          style={{
+                            fontSize: "0.8rem",
+                            color: "#00f",
+                            textDecoration: "underline",
+                          }}
                         >
                           📍 {post.ubicacion}
                         </a>
@@ -195,18 +193,25 @@ const Home = () => {
                   </div>
                 </div>
 
+                {/* IMAGEN y CARRUSEL */}
                 <div className="img-wrapper">
-                  <div className="carousel-wrapper">
+                  <div className="carousel-wrapper" onClick={() => goToUnicReel(post._id)}>
                     <img
                       className="post-img"
                       src={images[currentImgIndex]}
                       alt={post.titulo}
                       onDoubleClick={() => handleDoubleClick(post._id)}
+                      style={{ cursor: "pointer" }}
                     />
                   </div>
                   {images.length > 1 && (
-                    <button className="carousel-btn right" onClick={() => nextImage(post._id)}>▶️</button>
+                    <>
+                      <button className="carousel-btn right" onClick={() => nextImage(post._id)}>
+                        ▶️
+                      </button>
+                    </>
                   )}
+                  {/* like */}
                   <div
                     className="heart-overlay"
                     ref={(el) => (heartsRef.current[post._id] = el)}
@@ -215,15 +220,19 @@ const Home = () => {
                   </div>
                 </div>
 
+                {/* CONTENIDO */}
                 <div className="post-description">{post.contenido}</div>
                 {post.hashtags && post.hashtags.length > 0 && (
                   <div className="post-hashtags">
                     {post.hashtags.map((tag, i) => (
-                      <span key={i} className="hashtag">#{tag}</span>
+                      <span key={i} className="hashtag">
+                        #{tag}
+                      </span>
                     ))}
                   </div>
                 )}
 
+                {/* FOOTER POST */}
                 <div className="post-footer">
                   <button
                     className={`like-button ${post.likes?.includes(user.id) ? "liked" : ""}`}
@@ -231,7 +240,7 @@ const Home = () => {
                   >
                     ❤ {post.likes?.length || 0}
                   </button>
-                  <button onClick={() => sharePost(window.location.href)}>⤴</button>
+                  <button onClick={() => sharePost(post._id)}>⤴</button>
                 </div>
               </div>
             );
@@ -241,6 +250,7 @@ const Home = () => {
         )}
       </div>
 
+      {/* FOOTER NAVEGACIÓN */}
       <footer className="perfil-footer">
         <Link to="/home" className="footer-icon">🏠</Link>
         <Link to="/search" className="footer-icon">🔍</Link>
